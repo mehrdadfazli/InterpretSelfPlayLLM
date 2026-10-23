@@ -1,0 +1,28 @@
+{
+  "seed": 0,
+  "stratified_by": "benchmark",
+  "counts": {
+    "math500": {
+      "total": 500,
+      "held-out": 250,
+      "discovery": 250
+    },
+    "minerva_math": {
+      "total": 272,
+      "held-out": 136,
+      "discovery": 136
+    },
+    "olympiadbench": {
+      "total": 675,
+      "held-out": 337,
+      "discovery": 338
+    },
+    "gsm8k": {
+      "total": 1319,
+      "held-out": 660,
+      "discovery": 659
+    }
+  },
+  "discovery_total": 1383,
+  "heldout_total": 1383
+}
