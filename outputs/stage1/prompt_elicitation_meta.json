@@ -1,0 +1,7 @@
+{
+  "elicitation_share": 0.392857142857143,
+  "base_accuracy_change": 0.13200000000000006,
+  "azr_accuracy_change": -0.03200000000000003,
+  "azr_drops_under_qwen_prompt": true,
+  "qwen_prompt_source": "official AZR PROMPT_TEMPLATES[\"qwen-boxed\"]"
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+outputs/logs/
+outputs/download.log
+outputs/stage1/logs/
+outputs/stage1/*.lock
+outputs/stage1/repro/
+outputs/stage1/pilot/
+outputs/stage1/prompt_elicitation/
+outputs/stage1/samples/
+outputs/stage1/margins/

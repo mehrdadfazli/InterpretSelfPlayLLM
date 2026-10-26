@@ -1,0 +1,14 @@
+{
+  "azr": {
+    "tensor_count": 339,
+    "mean_tensor_rel_frob": 0.0006168067762257758,
+    "max_tensor_rel_frob": 0.0017018592572866705,
+    "zero_tensor_count": 0
+  },
+  "acecoder": {
+    "tensor_count": 339,
+    "mean_tensor_rel_frob": 0.0001690926133972979,
+    "max_tensor_rel_frob": 0.000580146657042192,
+    "zero_tensor_count": 9
+  }
+}
