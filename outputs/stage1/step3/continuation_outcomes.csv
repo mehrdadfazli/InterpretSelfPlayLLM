@@ -1,0 +1,6 @@
+benchmark,correct,no_answer,truncated,wrong,n
+gsm8k,118,0,2,36,156
+math500,258,0,7,82,347
+minerva_math,55,0,1,15,71
+olympiadbench,331,1,13,125,470
+pooled,762,1,23,258,1044

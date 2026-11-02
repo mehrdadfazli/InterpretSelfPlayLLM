@@ -1,0 +1,11 @@
+benchmark,scope,n,mean_rel_pos,before_box
+pooled,confirmed,258,0.1809225988320097,1.0
+pooled,decisive,126,0.18510045441079695,1.0
+gsm8k,confirmed,36,0.24940808444327242,1.0
+gsm8k,decisive,21,0.2562004316147473,1.0
+math500,confirmed,82,0.12668744000289853,1.0
+math500,decisive,46,0.10407042074281733,1.0
+minerva_math,confirmed,15,0.26713701513202215,1.0
+minerva_math,decisive,4,0.17734424788049108,1.0
+olympiadbench,confirmed,125,0.18643131321186143,1.0
+olympiadbench,decisive,55,0.22628785174834845,1.0

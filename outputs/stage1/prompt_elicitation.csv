@@ -1,7 +1,0 @@
-model,prompt,accuracy,mean_output_tokens,correct_share,wrong_share,no_answer_share,truncated_share
-acecoder,azr_boxed,0.484,702.852,0.484,0.496,0.0,0.02
-acecoder,qwen-boxed,0.614,914.75,0.612,0.354,0.006,0.028
-azr,azr_boxed,0.744,686.16,0.744,0.25,0.0,0.006
-azr,qwen-boxed,0.712,1060.612,0.712,0.258,0.0,0.03
-base,azr_boxed,0.408,1096.696,0.408,0.546,0.0,0.046
-base,qwen-boxed,0.54,1311.12,0.538,0.402,0.004,0.056

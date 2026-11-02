@@ -1,0 +1,80 @@
+# Stage 1 configuration: models, prompt, stopping and sampling for the final qwen-boxed pipeline.
+# Read by src/stage1/config.py; scripts import the values from there. Machine-specific paths are
+# not here: they come from environment variables set in env.sh (see env.example.sh).
+
+models:
+  base:
+    repo: Qwen/Qwen2.5-Coder-7B
+    revision: 0396a76181e127dfc13e5c5ec48a8cee09938b02
+  azr:
+    repo: andrewzh/Absolute_Zero_Reasoner-Coder-7b
+    revision: 17dc88673738c515f5c399c007dcdcbac44949d5
+  acecoder:
+    # The original TIGER-Lab/AceCoder-Qwen2.5-Coder-7B-Base-Rule repo is no longer public. We load a
+    # bf16 HF checkpoint converted from this f16 GGUF export (scripts/convert_acecoder_gguf.py).
+    # Local folder: $ACECODER_MODEL_DIR.
+    gguf_repo: mradermacher/AceCoder-Qwen2.5-Coder-7B-Base-Rule-GGUF
+    gguf_revision: 3c66f4f4898082f5acacfb0ded01109e967dfebc
+    gguf_file: AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf
+    gguf_sha256: d5e9f7b2a1134e881478d85e191c272cd880d7b29b16893910dcea7bd52039dc
+
+# Vendored evaluation harness and benchmark JSONLs (not copied into this repo). Local clone: $AZR_REPO_DIR.
+azr_repo:
+  url: https://github.com/LeapLabTHU/Absolute-Zero-Reasoner
+  commit: 484afa480c8f6fd77faa3d35451f24f287f58ee1
+  eval_dir: evaluation/math_eval/eval        # parser.py, evaluate.py, grader
+  data_dir: evaluation/math_eval/eval/data   # <benchmark>/test.jsonl
+
+# Verbatim PROMPT_TEMPLATES["qwen-boxed"] from the AZR math eval (Python str.format: {input}, {{}}).
+prompt:
+  name: qwen-boxed
+  template: |
+    <|im_start|>system
+    You are a helpful assistant.<|im_end|>
+    <|im_start|>user
+    {input}
+    Please reason step by step, and put your final answer within \boxed{{}}.<|im_end|>
+    <|im_start|>assistant
+
+# math_eval.py's stop words for qwen prompt types, and its qwen2 stop token ids.
+stop:
+  words: ["</s>", "<|im_end|>", "<|endoftext|>", "assistant", "user", "_end", "_start"]
+  token_ids: [151645, 151643]  # <|im_end|>, <|endoftext|>
+
+# vLLM SamplingParams. All runs also pass the stop words and ids above, generation_config=None.
+sampling:
+  greedy:        # Step 1 reproduction and the GSM8K gate
+    n: 1
+    temperature: 0.0
+    top_p: 1.0
+    top_k: -1
+    max_tokens: 16000
+    seed: 2
+    repetition_penalty: 1.0
+  sample:        # Step 2 discovery sampling, 16 samples per problem
+    n: 16
+    temperature: 0.6
+    top_p: 0.95
+    top_k: -1
+    max_tokens: 8192
+    seed: 0
+    repetition_penalty: 1.0
+  continuation:  # Step 3d / 3f greedy continuations; max_tokens = total_output_cap - forced prefix
+    n: 1
+    temperature: 0.0
+    top_p: 1.0
+    top_k: -1
+    seed: 0
+    repetition_penalty: 1.0
+    total_output_cap: 8192
+
+vllm:
+  dtype: bfloat16
+  gpu_memory_utilization: 0.90
+  max_model_len_generation: 32768
+  max_model_len_continuation: 16384
+
+# Not used by the current pipeline. Kept so the archived azr_boxed scripts and the output-inspection
+# notebook can show the earlier runs. Verbatim PROMPT_TEMPLATES["azr_boxed"] from the AZR math eval.
+superseded:
+  azr_boxed_template: "A conversation between User and Assistant. The user asks a question, and the Assistant solves it. The assistant first thinks about the reasoning process in the mind and then provides the user with the answer. The reasoning process and answer are enclosed within <think> </think> and <answer> </answer> tags, respectively, i.e., <think> reasoning process here </think> <answer> answer here </answer>. And your final answer will be extracted automatically by the \\boxed{{}} tag. User: {input}\nAssistant:"

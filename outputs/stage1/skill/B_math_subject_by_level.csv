@@ -1,0 +1,22 @@
+math_subject,1,2,3,4,5,contrast
+Algebra,0.042 (6),0.16 (9),0.088 (15),0.246 (17),0.133 (15),AZR − base
+Counting & Probability,–,0.188 (5),0.266 (4),0.172 (8),0.344 (4),AZR − base
+Geometry,0.219 (2),0.047 (8),0.3 (5),0.125 (6),0.045 (7),AZR − base
+Intermediate Algebra,-0.062 (4),0.195 (8),0.268 (7),0.21 (11),0.062 (17),AZR − base
+Number Theory,0.156 (4),0.25 (5),0.162 (5),0.25 (12),0.417 (6),AZR − base
+Prealgebra,0.047 (4),0.031 (8),0.125 (8),0.069 (9),0.258 (8),AZR − base
+Precalculus,0.0 (1),0.141 (4),0.438 (8),0.422 (4),0.167 (6),AZR − base
+Algebra,0.01 (6),0.076 (9),0.021 (15),0.151 (17),0.146 (15),AZR − AceCoder
+Counting & Probability,–,0.112 (5),0.203 (4),0.086 (8),0.297 (4),AZR − AceCoder
+Geometry,-0.031 (2),0.031 (8),0.1 (5),0.083 (6),0.009 (7),AZR − AceCoder
+Intermediate Algebra,-0.031 (4),0.102 (8),0.134 (7),0.108 (11),0.026 (17),AZR − AceCoder
+Number Theory,0.109 (4),0.1 (5),0.138 (5),0.193 (12),0.271 (6),AZR − AceCoder
+Prealgebra,0.047 (4),-0.008 (8),0.086 (8),0.035 (9),0.094 (8),AZR − AceCoder
+Precalculus,0.0 (1),0.016 (4),0.227 (8),0.312 (4),0.156 (6),AZR − AceCoder
+Algebra,0.031 (6),0.083 (9),0.067 (15),0.096 (17),-0.012 (15),AceCoder − base
+Counting & Probability,–,0.075 (5),0.062 (4),0.086 (8),0.047 (4),AceCoder − base
+Geometry,0.25 (2),0.016 (8),0.2 (5),0.042 (6),0.036 (7),AceCoder − base
+Intermediate Algebra,-0.031 (4),0.094 (8),0.134 (7),0.102 (11),0.037 (17),AceCoder − base
+Number Theory,0.047 (4),0.15 (5),0.025 (5),0.057 (12),0.146 (6),AceCoder − base
+Prealgebra,0.0 (4),0.039 (8),0.039 (8),0.035 (9),0.164 (8),AceCoder − base
+Precalculus,0.0 (1),0.125 (4),0.211 (8),0.109 (4),0.01 (6),AceCoder − base

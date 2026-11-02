@@ -1,0 +1,6 @@
+benchmark,problems,with_confirmed,with_decisive,decisive_tokens,decisive_mean,decisive_median,decisive_max
+gsm8k,28,19,17,21,0.75,1.0,2
+math500,51,38,36,46,0.9019607843137255,1.0,3
+minerva_math,11,5,4,4,0.36363636363636365,0.0,1
+olympiadbench,62,44,38,55,0.8870967741935484,1.0,4
+pooled,152,106,95,126,0.8289473684210527,1.0,4

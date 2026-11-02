@@ -1,0 +1,21 @@
+AZR branch,correct,wrong,truncated,no_answer,benchmark
+correct,701,126,8,0,pooled
+wrong,56,127,11,1,pooled
+truncated,5,5,4,0,pooled
+no_answer,0,0,0,0,pooled
+correct,107,21,1,0,gsm8k
+wrong,10,14,0,0,gsm8k
+truncated,1,1,1,0,gsm8k
+no_answer,0,0,0,0,gsm8k
+correct,242,46,1,0,math500
+wrong,15,33,5,0,math500
+truncated,1,3,1,0,math500
+no_answer,0,0,0,0,math500
+correct,53,4,1,0,minerva_math
+wrong,2,11,0,0,minerva_math
+truncated,0,0,0,0,minerva_math
+no_answer,0,0,0,0,minerva_math
+correct,299,55,5,0,olympiadbench
+wrong,29,69,6,1,olympiadbench
+truncated,3,1,2,0,olympiadbench
+no_answer,0,0,0,0,olympiadbench

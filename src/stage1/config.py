@@ -1,21 +1,39 @@
+"""Stage 1 settings: values from configs/stage1.yaml, machine-specific paths from env.sh."""
+
+import os
 from pathlib import Path
 
+import yaml
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-UPSTREAM_ROOT = PROJECT_ROOT.parent / ".upstream" / "Absolute-Zero-Reasoner"
-AZR_EVAL_ROOT = UPSTREAM_ROOT / "evaluation" / "math_eval" / "eval"
-AZR_DATA_ROOT = AZR_EVAL_ROOT / "data"
+CONFIG_PATH = PROJECT_ROOT / "configs" / "stage1.yaml"
+CONFIG = yaml.safe_load(CONFIG_PATH.read_text())
+
+
+def _env_path(name: str, default: Path) -> Path:
+    value = os.environ.get(name)
+    return Path(value) if value else default
+
+
+_SCRATCH = _env_path("SCRATCH_DIR", PROJECT_ROOT / "local")
+
+# Local clone of the AZR repo at CONFIG["azr_repo"]["commit"] (vendored harness and benchmark data).
+UPSTREAM_ROOT = _env_path("AZR_REPO_DIR", PROJECT_ROOT.parent / ".upstream" / "Absolute-Zero-Reasoner")
+AZR_EVAL_ROOT = UPSTREAM_ROOT / CONFIG["azr_repo"]["eval_dir"]
+AZR_DATA_ROOT = UPSTREAM_ROOT / CONFIG["azr_repo"]["data_dir"]
 STAGE1_OUTPUT = PROJECT_ROOT / "outputs" / "stage1"
 
-BASE_REPO = "Qwen/Qwen2.5-Coder-7B"
-BASE_REVISION = "0396a76181e127dfc13e5c5ec48a8cee09938b02"
-AZR_REPO = "andrewzh/Absolute_Zero_Reasoner-Coder-7b"
-AZR_REVISION = "17dc88673738c515f5c399c007dcdcbac44949d5"
-ACE_GGUF_REPO = "mradermacher/AceCoder-Qwen2.5-Coder-7B-Base-Rule-GGUF"
-ACE_GGUF_REVISION = "3c66f4f4898082f5acacfb0ded01109e967dfebc"
-ACE_GGUF_FILE = "AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf"
-ACE_GGUF_SHA256 = "d5e9f7b2a1134e881478d85e191c272cd880d7b29b16893910dcea7bd52039dc"
-ACE_GGUF_DIR = Path("/scratch/mfazli/gguf/acecoder")
-ACE_MODEL_DIR = Path("/scratch/mfazli/models/acecoder-base-rule-bf16")
+_MODELS = CONFIG["models"]
+BASE_REPO = _MODELS["base"]["repo"]
+BASE_REVISION = _MODELS["base"]["revision"]
+AZR_REPO = _MODELS["azr"]["repo"]
+AZR_REVISION = _MODELS["azr"]["revision"]
+ACE_GGUF_REPO = _MODELS["acecoder"]["gguf_repo"]
+ACE_GGUF_REVISION = _MODELS["acecoder"]["gguf_revision"]
+ACE_GGUF_FILE = _MODELS["acecoder"]["gguf_file"]
+ACE_GGUF_SHA256 = _MODELS["acecoder"]["gguf_sha256"]
+ACE_GGUF_DIR = _env_path("ACECODER_GGUF_DIR", _SCRATCH / "gguf" / "acecoder")
+ACE_MODEL_DIR = _env_path("ACECODER_MODEL_DIR", _SCRATCH / "models" / "acecoder-base-rule-bf16")
 
 MODEL_SPECS = {
     "base": {"path": BASE_REPO, "revision": BASE_REVISION},
@@ -23,19 +41,11 @@ MODEL_SPECS = {
     "acecoder": {"path": str(ACE_MODEL_DIR), "revision": ACE_GGUF_REVISION},
 }
 
-AZR_BOXED_TEMPLATE = (
-    "A conversation between User and Assistant. The user asks a question, and the Assistant solves it. "
-    "The assistant first thinks about the reasoning process in the mind and then provides the user with the answer. "
-    "The reasoning process and answer are enclosed within <think> </think> and <answer> </answer> tags, respectively, "
-    "i.e., <think> reasoning process here </think> <answer> answer here </answer>. "
-    "And your final answer will be extracted automatically by the \\boxed{{}} tag. "
-    "User: {input}\nAssistant:"
-)
-
 # Verbatim PROMPT_TEMPLATES["qwen-boxed"] from the official AZR math eval.
-QWEN_BOXED_TEMPLATE = (
-    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n"
-    "<|im_start|>user\n{input}\nPlease reason step by step, and put your final answer within \\boxed{{}}.<|im_end|>\n"
-    "<|im_start|>assistant\n"
-)
-
+QWEN_BOXED_TEMPLATE = CONFIG["prompt"]["template"]
+STOP_WORDS = list(CONFIG["stop"]["words"])
+STOP_TOKEN_IDS = list(CONFIG["stop"]["token_ids"])
+SAMPLING = CONFIG["sampling"]
+VLLM = CONFIG["vllm"]
+# Superseded azr_boxed prompt (archived scripts and notebooks/02_inspect_outputs.ipynb only).
+AZR_BOXED_TEMPLATE = CONFIG["superseded"]["azr_boxed_template"]

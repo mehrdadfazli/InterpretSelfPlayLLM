@@ -1,0 +1,30 @@
+{
+  "mode": "elicitation",
+  "model_name": "base",
+  "model_source": "Qwen/Qwen2.5-Coder-7B",
+  "model_revision": "0396a76181e127dfc13e5c5ec48a8cee09938b02",
+  "resolved_model_path": "/scratch/mfazli/hf_cache/hub/models--Qwen--Qwen2.5-Coder-7B/snapshots/0396a76181e127dfc13e5c5ec48a8cee09938b02",
+  "generation_config": null,
+  "generation_config_note": "disabled; all sampling parameters are explicit",
+  "sampling_parameters": {
+    "n": 1,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_tokens": 16000,
+    "seed": 2,
+    "repetition_penalty": 1.0
+  },
+  "prompt_template": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n{input}\nPlease reason step by step, and put your final answer within \\boxed{{}}.<|im_end|>\n<|im_start|>assistant\n",
+  "prompt_source": "AZR eval PROMPT_TEMPLATES[\"qwen-boxed\"]",
+  "problem_count": 500,
+  "torch_version": "2.5.1+cu124",
+  "transformers_version": "4.48.3",
+  "vllm_version": "0.7.3",
+  "python_version": "3.11.17",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "slurm_job_id": "2891935",
+  "started_at_unix": 1792802933.134844,
+  "finished_at_unix": 1792806458.4618094,
+  "records_written": 500
+}

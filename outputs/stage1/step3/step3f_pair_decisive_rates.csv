@@ -1,0 +1,15 @@
+AZR token,base token,confirmed,decisive,decisive rate,AZR branch also wrong
+ \(, $,28,20,0.7142857142857143,8
+ determine, find,9,4,0.4444444444444444,5
+ determine, solve,6,2,0.3333333333333333,4
+ the, this,4,2,0.5,2
+Let,Step,3,1,0.3333333333333333,2
+:,**:,3,2,0.6666666666666666,1
+ \, $(,3,1,0.3333333333333333,2
+").
+
+",).,3,3,1.0,0
+ **, Determine,2,1,0.5,1
+ follow, first,2,1,0.5,1
+` \(` → ` $`,"(highlight, pooled)",28,20,0.7142857142857143,8
+` determine` → ` find` / ` solve`,"(highlight, pooled)",15,6,0.4,9

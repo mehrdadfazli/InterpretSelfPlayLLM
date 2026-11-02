@@ -10,6 +10,8 @@ import pandas as pd
 
 from stage1.config import STAGE1_OUTPUT
 
+REVERSE_CUTOFF = -0.25
+
 
 def proportional_counts(groups: pd.Series, total: int) -> dict[str, int]:
     exact = groups / groups.sum() * total
@@ -25,9 +27,14 @@ def main() -> None:
     parser.add_argument("--cutoff", type=float, required=True)
     parser.add_argument("--pool", choices=["all", "clean"], required=True)
     parser.add_argument("--max_n", type=int, default=200)
+    parser.add_argument(
+        "--samples_dir", default="samples_qwenboxed",
+        help="samples_qwenboxed reads phat_qwenboxed.csv (from analyze_sampling.py --samples_dir)",
+    )
     args = parser.parse_args()
 
-    phat = pd.read_csv(STAGE1_OUTPUT / "phat.csv")
+    suffix = "" if args.samples_dir == "samples" else "_" + args.samples_dir.removeprefix("samples_")
+    phat = phat_all = pd.read_csv(STAGE1_OUTPUT / f"phat{suffix}.csv")
     if args.pool == "clean":
         phat = phat[phat.clean]
     eligible = phat[phat.delta_base >= args.cutoff].copy()
@@ -46,14 +53,26 @@ def main() -> None:
             for line in (STAGE1_OUTPUT / "splits" / "discovery.jsonl").read_text().splitlines()
         )
     }
-    path = STAGE1_OUTPUT / "selected_problems.jsonl"
+    path = STAGE1_OUTPUT / f"selected_problems{suffix}.jsonl"
     with path.open("w") as handle:
         for row in eligible.to_dict("records"):
             record = {
                 **discovery[row["problem_id"]], **row,
                 "selection_cutoff": args.cutoff, "selection_pool": args.pool,
+                "selection_samples_dir": args.samples_dir,
             }
             handle.write(json.dumps(record) + "\n")
+    # Problems where base beats AZR, from the full pool; kept for later controls only.
+    reverse = phat_all[phat_all.delta_base <= REVERSE_CUTOFF].sort_values(["benchmark", "problem_id"])
+    reverse_path = STAGE1_OUTPUT / "reverse_problems.jsonl"
+    with reverse_path.open("w") as handle:
+        for row in reverse.to_dict("records"):
+            record = {
+                **discovery[row["problem_id"]], **row,
+                "reverse_cutoff": REVERSE_CUTOFF, "selection_samples_dir": args.samples_dir,
+            }
+            handle.write(json.dumps(record) + "\n")
+    print(f"Saved {len(reverse)} reverse problems (delta_base <= {REVERSE_CUTOFF}) to {reverse_path}")
     print(
         f"Selected {len(eligible)} problems from {args.pool} pool "
         f"at delta_base >= {args.cutoff}"

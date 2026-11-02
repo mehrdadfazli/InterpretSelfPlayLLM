@@ -1,0 +1,11 @@
+benchmark,quantity,count,mean,50%,min,max
+pooled,candidates,152.0,6.868421052631579,6.5,0.0,19.0
+pooled,confirmed,152.0,1.6973684210526316,1.0,0.0,12.0
+gsm8k,candidates,28.0,5.571428571428571,6.0,0.0,11.0
+gsm8k,confirmed,28.0,1.2857142857142858,1.0,0.0,6.0
+math500,candidates,51.0,6.803921568627451,7.0,0.0,14.0
+math500,confirmed,51.0,1.607843137254902,1.0,0.0,9.0
+minerva_math,candidates,11.0,6.454545454545454,6.0,1.0,11.0
+minerva_math,confirmed,11.0,1.3636363636363635,0.0,0.0,8.0
+olympiadbench,candidates,62.0,7.580645161290323,6.0,2.0,19.0
+olympiadbench,confirmed,62.0,2.0161290322580645,1.5,0.0,12.0

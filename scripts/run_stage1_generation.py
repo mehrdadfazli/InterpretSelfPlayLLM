@@ -1,5 +1,14 @@
 #!/usr/bin/env python
-"""Resumable vLLM generation for Stage 1 reproduction and discovery sampling."""
+"""Resumable vLLM generation for Stage 1 reproduction and discovery sampling (qwen-boxed).
+
+Modes (prompt, stops and sampling parameters from configs/stage1.yaml):
+  repro   greedy, full AZR-repo benchmarks (--benchmarks)  -> outputs/stage1/repro_qwenboxed/<model>
+  gate    greedy, discovery split filtered to --benchmarks -> outputs/stage1/gsm8k_gate_qwenboxed/<model>
+  sample  16 samples, discovery split                      -> outputs/stage1/samples_qwenboxed/<model>
+          (with --limit                                    -> outputs/stage1/pilot_qwenboxed/<model>)
+Outputs are graded with the vendored Qwen harness. The earlier azr_boxed / elicitation paths are in
+archive/scripts/run_stage1_generation_azrboxed.py.
+"""
 
 import argparse
 import json
@@ -14,8 +23,9 @@ import vllm
 from huggingface_hub import snapshot_download
 from vllm import LLM, SamplingParams
 
-from stage1.config import AZR_BOXED_TEMPLATE, MODEL_SPECS, QWEN_BOXED_TEMPLATE, STAGE1_OUTPUT
-from stage1.grading import failure_label, grade_text, load_azr_benchmark, prepare_example
+from stage1.config import MODEL_SPECS, QWEN_BOXED_TEMPLATE, SAMPLING, STAGE1_OUTPUT, VLLM
+from stage1.grading import failure_label, load_azr_benchmark, prepare_example
+from stage1.harness import STOP_TOKEN_IDS, STOP_WORDS, harness_code, harness_grade
 
 
 def atomic_json(path: Path, value: dict) -> None:
@@ -34,7 +44,7 @@ def resolve_model(name: str) -> tuple[str, str]:
 
 
 def load_problems(args) -> list[dict]:
-    if args.mode in {"repro", "elicitation"}:
+    if args.mode == "repro":
         records = []
         for benchmark in args.benchmarks:
             raw = load_azr_benchmark(benchmark)
@@ -43,6 +53,8 @@ def load_problems(args) -> list[dict]:
     records = [json.loads(line) for line in args.input.read_text().splitlines() if line.strip()]
     if any(record.get("split") != "discovery" for record in records):
         raise RuntimeError("Sampling input must contain discovery records only")
+    if args.mode == "gate":
+        records = [record for record in records if record["benchmark"] in args.benchmarks]
     return records[:args.limit] if args.limit else records
 
 
@@ -63,33 +75,29 @@ def chunks(items: list, size: int):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["repro", "elicitation", "sample"], required=True)
+    parser.add_argument("--mode", choices=["repro", "sample", "gate"], required=True)
+    parser.add_argument("--prompt", choices=["qwen-boxed"], default="qwen-boxed",
+                        help="only qwen-boxed is supported (kept for existing commands)")
     parser.add_argument("--model", choices=MODEL_SPECS, required=True)
     parser.add_argument("--benchmarks", nargs="+", default=["math500", "olympiadbench"])
     parser.add_argument("--input", type=Path)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--chunk-size", type=int, default=16)
     args = parser.parse_args()
-    if args.mode == "sample" and args.input is None:
-        parser.error("--input is required for sampling")
-
-    if args.mode in {"repro", "elicitation"}:
-        parameters = dict(
-            n=1, temperature=0.0, top_p=1.0, top_k=-1, max_tokens=16000,
-            seed=2, repetition_penalty=1.0,
-        )
-        output_dir = STAGE1_OUTPUT / (
-            "repro" if args.mode == "repro" else "prompt_elicitation"
-        ) / args.model
-        prompt_template = AZR_BOXED_TEMPLATE if args.mode == "repro" else QWEN_BOXED_TEMPLATE
+    if args.mode in {"sample", "gate"} and args.input is None:
+        parser.error("--input is required for sampling and the gate")
+    if args.mode in {"repro", "gate"}:
+        parameters = dict(SAMPLING["greedy"])
+        directory = {"repro": "repro", "gate": "gsm8k_gate"}[args.mode]
     else:
-        parameters = dict(
-            n=16, temperature=0.6, top_p=0.95, top_k=-1, max_tokens=8192,
-            seed=0, repetition_penalty=1.0,
-        )
-        suffix = "pilot" if args.limit else "samples"
-        output_dir = STAGE1_OUTPUT / suffix / args.model
-        prompt_template = AZR_BOXED_TEMPLATE
+        parameters = dict(SAMPLING["sample"])
+        directory = "pilot" if args.limit else "samples"
+    output_dir = STAGE1_OUTPUT / (directory + "_qwenboxed") / args.model
+    prompt_template = QWEN_BOXED_TEMPLATE
+    # math_eval.py's stop strings for qwen prompts plus its qwen2 stop ids. The strings matter:
+    # the base writes the next turn as plain text ("user\n...") and never emits <|im_end|>.
+    parameters["stop"] = list(STOP_WORDS)
+    parameters["stop_token_ids"] = list(STOP_TOKEN_IDS)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "results.jsonl"
 
@@ -113,11 +121,8 @@ def main() -> None:
         "generation_config_note": "disabled; all sampling parameters are explicit",
         "sampling_parameters": parameters,
         "prompt_template": prompt_template,
-        "prompt_source": (
-            'AZR eval PROMPT_TEMPLATES["qwen-boxed"]'
-            if args.mode == "elicitation"
-            else 'AZR eval PROMPT_TEMPLATES["azr_boxed"]'
-        ),
+        "prompt_source": 'AZR eval PROMPT_TEMPLATES["qwen-boxed"]',
+        "grader": "vendored Qwen harness: extract_answer + math_verify (stage1.harness)",
         "problem_count": len(problems),
         "torch_version": torch.__version__,
         "transformers_version": transformers.__version__,
@@ -136,13 +141,20 @@ def main() -> None:
         return
     llm = LLM(
         model=model_path,
-        dtype="bfloat16",
+        dtype=VLLM["dtype"],
         trust_remote_code=True,
-        max_model_len=32768,
-        gpu_memory_utilization=0.90,
+        max_model_len=VLLM["max_model_len_generation"],
+        gpu_memory_utilization=VLLM["gpu_memory_utilization"],
         generation_config=None,
         seed=parameters["seed"],
     )
+    tokenizer = llm.get_tokenizer()
+    special = {t: tokenizer.encode(t, add_special_tokens=False)
+               for t in ["<|im_start|>", "<|im_end|>", "<|endoftext|>"]}
+    if special != {"<|im_start|>": [151644], "<|im_end|>": [151645], "<|endoftext|>": [151643]}:
+        raise RuntimeError(f"Unexpected chat special-token ids: {special}")
+    metadata["special_token_ids"] = special
+    atomic_json(output_dir / "run_meta.json", metadata)
     sampling = SamplingParams(**parameters)
 
     with output_path.open("a", buffering=1) as handle:
@@ -154,9 +166,9 @@ def main() -> None:
                     key = (problem["problem_id"], sample_idx)
                     if key in done:
                         continue
-                    extracted, correct = grade_text(
-                        output.text, problem["gold_answer"], problem["benchmark"]
-                    )
+                    graded = harness_grade(output.text, problem["gold_answer"],
+                                           problem["benchmark"], output.finish_reason)
+                    extracted, correct = graded["extracted_answer"], graded["correct"]
                     record = {
                         "problem_id": problem["problem_id"],
                         "benchmark": problem["benchmark"],
@@ -175,6 +187,12 @@ def main() -> None:
                             bool(correct), extracted, output.finish_reason
                         ),
                     }
+                    # True when the harness's stop words cut the text before extraction.
+                    record["harness_trimmed"] = (
+                        harness_code(output.text) != output.text.rstrip().strip()
+                    )
+                    # The stop string or token id that ended generation (None at EOS/length).
+                    record["stop_reason"] = output.stop_reason
                     handle.write(json.dumps(record) + "\n")
                     done.add(key)
             handle.flush()

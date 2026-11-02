@@ -1,0 +1,30 @@
+{
+  "mode": "elicitation",
+  "model_name": "azr",
+  "model_source": "andrewzh/Absolute_Zero_Reasoner-Coder-7b",
+  "model_revision": "17dc88673738c515f5c399c007dcdcbac44949d5",
+  "resolved_model_path": "/scratch/mfazli/hf_cache/hub/models--andrewzh--Absolute_Zero_Reasoner-Coder-7b/snapshots/17dc88673738c515f5c399c007dcdcbac44949d5",
+  "generation_config": null,
+  "generation_config_note": "disabled; all sampling parameters are explicit",
+  "sampling_parameters": {
+    "n": 1,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_tokens": 16000,
+    "seed": 2,
+    "repetition_penalty": 1.0
+  },
+  "prompt_template": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n{input}\nPlease reason step by step, and put your final answer within \\boxed{{}}.<|im_end|>\n<|im_start|>assistant\n",
+  "prompt_source": "AZR eval PROMPT_TEMPLATES[\"qwen-boxed\"]",
+  "problem_count": 500,
+  "torch_version": "2.5.1+cu124",
+  "transformers_version": "4.48.3",
+  "vllm_version": "0.7.3",
+  "python_version": "3.11.17",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "slurm_job_id": "2889911",
+  "started_at_unix": 1792795723.1927304,
+  "finished_at_unix": 1792798218.9512396,
+  "records_written": 500
+}

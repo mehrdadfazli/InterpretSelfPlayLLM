@@ -1,0 +1,55 @@
+{
+  "mode": "repro",
+  "model_name": "acecoder",
+  "model_source": "/scratch/mfazli/models/acecoder-base-rule-bf16",
+  "model_revision": "3c66f4f4898082f5acacfb0ded01109e967dfebc",
+  "resolved_model_path": "/scratch/mfazli/models/acecoder-base-rule-bf16",
+  "generation_config": null,
+  "generation_config_note": "disabled; all sampling parameters are explicit",
+  "sampling_parameters": {
+    "n": 1,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_tokens": 16000,
+    "seed": 2,
+    "repetition_penalty": 1.0,
+    "stop": [
+      "</s>",
+      "<|im_end|>",
+      "<|endoftext|>",
+      "assistant",
+      "user",
+      "_end",
+      "_start"
+    ],
+    "stop_token_ids": [
+      151645,
+      151643
+    ]
+  },
+  "prompt_template": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n{input}\nPlease reason step by step, and put your final answer within \\boxed{{}}.<|im_end|>\n<|im_start|>assistant\n",
+  "prompt_source": "AZR eval PROMPT_TEMPLATES[\"qwen-boxed\"]",
+  "grader": "vendored Qwen harness: extract_answer + math_verify (stage1.harness)",
+  "problem_count": 675,
+  "torch_version": "2.5.1+cu124",
+  "transformers_version": "4.48.3",
+  "vllm_version": "0.7.3",
+  "python_version": "3.11.17",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "slurm_job_id": "3041619",
+  "started_at_unix": 1793396461.2410908,
+  "special_token_ids": {
+    "<|im_start|>": [
+      151644
+    ],
+    "<|im_end|>": [
+      151645
+    ],
+    "<|endoftext|>": [
+      151643
+    ]
+  },
+  "finished_at_unix": 1793402182.6638105,
+  "records_written": 675
+}

@@ -1,6 +1,18 @@
 #!/usr/bin/env python
-"""Convert the pinned AceCoder f16 GGUF export to a bf16 HF safetensors checkpoint."""
+"""Convert the pinned AceCoder f16 GGUF export to a bf16 HF safetensors checkpoint.
 
+The original TIGER-Lab/AceCoder-Qwen2.5-Coder-7B-Base-Rule repo is no longer public. This downloads
+the pinned f16 GGUF (configs/stage1.yaml: models.acecoder) into $ACECODER_GGUF_DIR if it is missing,
+verifies its SHA256, checks the config and tokenizer against the pinned base model, converts to bf16
+safetensors in $ACECODER_MODEL_DIR (tokenizer files copied from the base), and checks that every
+tensor name and shape matches the base checkpoint. Needs ~32 GB CPU RAM and ~30 GB disk.
+
+    source env.sh
+    python scripts/convert_acecoder_gguf.py               # download if needed, convert, check
+    python scripts/convert_acecoder_gguf.py --check-only  # re-run the checks on an existing folder
+"""
+
+import argparse
 import hashlib
 import json
 import shutil
@@ -8,7 +20,7 @@ from pathlib import Path
 
 import torch
 from gguf import GGUFReader
-from huggingface_hub import snapshot_download
+from huggingface_hub import hf_hub_download, snapshot_download
 from safetensors import safe_open
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
@@ -50,15 +62,29 @@ def indexed_shapes(model_dir: Path) -> dict[str, list[int]]:
     return shapes
 
 
+def base_snapshot() -> Path:
+    try:
+        return Path(snapshot_download(BASE_REPO, revision=BASE_REVISION, local_files_only=True))
+    except Exception:  # not cached yet
+        return Path(snapshot_download(BASE_REPO, revision=BASE_REVISION))
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-only", action="store_true",
+                        help="verify the GGUF and an existing converted folder; write nothing")
+    args = parser.parse_args()
+
     gguf_path = ACE_GGUF_DIR / ACE_GGUF_FILE
     if not gguf_path.exists():
-        raise FileNotFoundError(gguf_path)
+        if args.check_only:
+            raise FileNotFoundError(gguf_path)
+        hf_hub_download(ACE_GGUF_REPO, ACE_GGUF_FILE, revision=ACE_GGUF_REVISION, local_dir=ACE_GGUF_DIR)
     actual_hash = sha256(gguf_path)
     if actual_hash != ACE_GGUF_SHA256:
         raise RuntimeError(f"GGUF SHA256 mismatch: {actual_hash}")
 
-    base_dir = Path(snapshot_download(BASE_REPO, revision=BASE_REVISION, local_files_only=True))
+    base_dir = base_snapshot()
     base_config = AutoConfig.from_pretrained(base_dir)
     converted_config = AutoConfig.from_pretrained(ACE_GGUF_DIR, gguf_file=ACE_GGUF_FILE)
     fields = [
@@ -89,23 +115,24 @@ def main() -> None:
     if bad_padding:
         raise RuntimeError(f"Unexpected GGUF-only tokenizer entries: {bad_padding[:5]}")
 
-    model = AutoModelForCausalLM.from_pretrained(
-        ACE_GGUF_DIR,
-        gguf_file=ACE_GGUF_FILE,
-        torch_dtype=torch.bfloat16,
-        low_cpu_mem_usage=True,
-    )
-    ACE_MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(ACE_MODEL_DIR, safe_serialization=True, max_shard_size="4GB")
-    del model
+    if not args.check_only:
+        model = AutoModelForCausalLM.from_pretrained(
+            ACE_GGUF_DIR,
+            gguf_file=ACE_GGUF_FILE,
+            torch_dtype=torch.bfloat16,
+            low_cpu_mem_usage=True,
+        )
+        ACE_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(ACE_MODEL_DIR, safe_serialization=True, max_shard_size="4GB")
+        del model
 
-    for name in [
-        "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt",
-        "special_tokens_map.json", "generation_config.json", "added_tokens.json",
-    ]:
-        source = base_dir / name
-        if source.exists():
-            shutil.copy2(source, ACE_MODEL_DIR / name)
+        for name in [
+            "tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt",
+            "special_tokens_map.json", "generation_config.json", "added_tokens.json",
+        ]:
+            source = base_dir / name
+            if source.exists():
+                shutil.copy2(source, ACE_MODEL_DIR / name)
 
     base_shapes = indexed_shapes(base_dir)
     ace_shapes = indexed_shapes(ACE_MODEL_DIR)
@@ -115,6 +142,9 @@ def main() -> None:
         wrong = {k: (base_shapes[k], ace_shapes[k]) for k in base_shapes.keys() & ace_shapes.keys()
                  if base_shapes[k] != ace_shapes[k]}
         raise RuntimeError(f"State dict mismatch: missing={missing}, extra={extra}, wrong={wrong}")
+    if args.check_only:
+        print(f"All checks passed: SHA256, config, tokenizer, {len(ace_shapes)} tensors match the base.")
+        return
 
     metadata = {
         "source_repo": ACE_GGUF_REPO,

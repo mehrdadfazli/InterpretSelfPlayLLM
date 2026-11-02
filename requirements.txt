@@ -1,18 +1,33 @@
+# Versions in the `azr` env that produced Stage 1 (Python 3.11.17, CUDA 12.4 wheels, A100-80GB).
 torch==2.5.1
 transformers==4.48.3
 vllm==0.7.3
-accelerate
+xformers==0.0.28.post3
+accelerate==1.15.0
 datasets==3.5.0
 huggingface-hub==0.28.1
+safetensors==0.8.0
+gguf==0.10.0
 numpy==1.26.4
+pandas==3.0.6
 pyarrow==19.0.1
+scipy==1.17.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+seaborn==0.13.2
+tabulate==0.10.0
+PyYAML==6.0.3
+# grading (vendored Qwen2.5-Math harness from the AZR repo)
 math-verify[antlr4_11_0]==0.7.0
-gguf
-pebble
-word2number
-jupyter
+latex2sympy2_extended==1.10.1
+sympy==1.13.1
+timeout-decorator==0.5.0
+pebble==5.2.3
+word2number==1.1
+regex
+# notebooks and tests
+jupyter==1.1.1
 ipykernel
-pandas
-matplotlib
-seaborn
-tabulate
+nbconvert==7.17.2
+nbformat==5.11.1
+pytest==9.1.1

@@ -1,6 +1,14 @@
 #!/usr/bin/env python
-"""Compute p-hat, divergence distributions, and Stage 1 discovery report."""
+"""Step 2: per-problem p-hat, divergence distributions and cutoff tables from the discovery samples.
 
+Default input outputs/stage1/samples_qwenboxed/<model>/results.jsonl; outputs get the suffix
+_qwenboxed (phat_qwenboxed.csv, sampling_performance_qwenboxed.csv, delta_threshold_counts_qwenboxed.csv,
+clean_filter_counts_qwenboxed.csv, truncation_flags_qwenboxed.csv, reports/figures/*_qwenboxed.png).
+The tables go into stage1_summary.md via scripts/report_qwenboxed.py. The earlier azr_boxed / v2
+version is archive/scripts/analyze_sampling_azrboxed.py.
+"""
+
+import argparse
 import json
 from pathlib import Path
 
@@ -13,22 +21,25 @@ from stage1.config import STAGE1_OUTPUT
 CUTOFFS = [0.25, 0.375, 0.5, 0.625, 0.75]
 
 
-def load_models() -> list[str]:
-    status_path = STAGE1_OUTPUT / "repro_status.json"
-    if status_path.exists() and json.loads(status_path.read_text()).get("acecoder_fallback_required"):
-        return ["base", "azr"]
-    return ["base", "azr", "acecoder"]
+MODELS = ["base", "azr", "acecoder"]
 
 
 def main() -> None:
-    models = load_models()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--samples_dir", default="samples_qwenboxed",
+        help="samples_<name>; outputs get the suffix _<name>",
+    )
+    args = parser.parse_args()
+    suffix = "_" + args.samples_dir.removeprefix("samples_")
+    models = MODELS
     discovery = {
         json.loads(line)["problem_id"]
         for line in (STAGE1_OUTPUT / "splits" / "discovery.jsonl").read_text().splitlines()
     }
     frames = []
     for model in models:
-        path = STAGE1_OUTPUT / "samples" / model / "results.jsonl"
+        path = STAGE1_OUTPUT / args.samples_dir / model / "results.jsonl"
         frame = pd.read_json(path, lines=True)
         if not set(frame.problem_id).issubset(discovery):
             raise RuntimeError(f"{model} results contain non-discovery problem IDs")
@@ -62,7 +73,7 @@ def main() -> None:
     phat["clean"] = phat.base_format_failure_share.isna() | (
         phat.base_format_failure_share <= 0.5
     )
-    phat.to_csv(STAGE1_OUTPUT / "phat.csv", index=False)
+    phat.to_csv(STAGE1_OUTPUT / f"phat{suffix}.csv", index=False)
 
     performance = data.groupby(["benchmark", "model"], as_index=False).agg(
         sampled_accuracy=("correct", "mean"), mean_output_tokens=("num_output_tokens", "mean"),
@@ -71,7 +82,7 @@ def main() -> None:
         no_answer_share=("failure_label", lambda x: (x == "no_answer").mean()),
         truncation_share=("failure_label", lambda x: (x == "truncated").mean()),
     )
-    performance.to_csv(STAGE1_OUTPUT / "sampling_performance.csv", index=False)
+    performance.to_csv(STAGE1_OUTPUT / f"sampling_performance{suffix}.csv", index=False)
 
     figures = Path("reports") / "figures"
     figures.mkdir(parents=True, exist_ok=True)
@@ -89,7 +100,7 @@ def main() -> None:
                 ax.set_title(benchmark)
                 ax.set_xlabel(label)
             fig.tight_layout()
-            fig.savefig(figures / f"{pool_name}_{column}_histograms.png", dpi=180)
+            fig.savefig(figures / f"{pool_name}_{column}_histograms{suffix}.png", dpi=180)
             plt.close(fig)
 
     fig, axes = plt.subplots(1, len(benchmarks), figsize=(5 * len(benchmarks), 4), sharex=True, sharey=True)
@@ -101,7 +112,7 @@ def main() -> None:
         ax.set_xlabel("p-hat base")
         ax.set_ylabel("p-hat AZR")
     fig.tight_layout()
-    fig.savefig(figures / "phat_base_vs_azr.png", dpi=180)
+    fig.savefig(figures / f"phat_base_vs_azr{suffix}.png", dpi=180)
     plt.close(fig)
 
     threshold_rows = []
@@ -116,7 +127,7 @@ def main() -> None:
                         "n": len(subset),
                     })
     thresholds = pd.DataFrame(threshold_rows)
-    thresholds.to_csv(STAGE1_OUTPUT / "delta_threshold_counts.csv", index=False)
+    thresholds.to_csv(STAGE1_OUTPUT / f"delta_threshold_counts{suffix}.csv", index=False)
     removed = (
         phat.assign(removed=~phat.clean).groupby("benchmark", as_index=False)
         .agg(total=("problem_id", "size"), removed=("removed", "sum"))
@@ -127,47 +138,15 @@ def main() -> None:
             "benchmark": "pooled", "total": len(phat), "removed": int((~phat.clean).sum())
         }]),
     ], ignore_index=True)
-    removed.to_csv(STAGE1_OUTPUT / "clean_filter_counts.csv", index=False)
+    removed.to_csv(STAGE1_OUTPUT / f"clean_filter_counts{suffix}.csv", index=False)
     trunc_flags = performance[performance.truncation_share > 0.10][
         ["benchmark", "model", "truncation_share"]
     ]
-
-    reports = Path("reports")
-    repro = (reports / "stage1_summary.md").read_text() if (reports / "stage1_summary.md").exists() else ""
-    report = [
-        repro.rstrip(),
-        "",
-        "# Discovery-split sampling",
-        "",
-        "## Accuracy and generation diagnostics",
-        "",
-        performance.to_markdown(index=False, floatfmt=".4f"),
-        "",
-        "## Counts above candidate divergence cutoffs",
-        "",
-        thresholds.to_markdown(index=False),
-        "",
-        "## Clean-filter removals",
-        "",
-        removed.to_markdown(index=False),
-        "",
-        "## 8K truncation flags (>10%)",
-        "",
-        trunc_flags.to_markdown(index=False) if len(trunc_flags) else "None.",
-        "",
-        "Figures:",
-        "- `reports/figures/{all,clean}_delta_base_histograms.png`",
-        "- `reports/figures/phat_base_vs_azr.png`",
-        "- `reports/figures/{all,clean}_delta_ace_histograms.png`",
-    ]
-    report += [
-        "",
-        "**STOP:** choose the discovery cutoff and pool (`all` or `clean`) before "
-        "running `scripts/select_discovery.py`.",
-    ]
-    (reports / "stage1_summary.md").write_text("\n".join(report) + "\n")
+    # The summary's discovery section is hand-edited; the tables go in via report_qwenboxed.py.
+    trunc_flags.to_csv(STAGE1_OUTPUT / f"truncation_flags{suffix}.csv", index=False)
     print(performance.to_string(index=False))
-    print(thresholds.to_string(index=False))
+    print(removed.to_string(index=False))
+    print("truncation >10%:", trunc_flags.to_string(index=False) if len(trunc_flags) else "none")
 
 
 if __name__ == "__main__":

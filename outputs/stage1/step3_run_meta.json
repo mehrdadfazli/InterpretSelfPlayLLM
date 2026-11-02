@@ -1,0 +1,115 @@
+{
+  "margins_azr": {
+    "model_path": "/scratch/mfazli/hf_cache/hub/models--andrewzh--Absolute_Zero_Reasoner-Coder-7b/snapshots/17dc88673738c515f5c399c007dcdcbac44949d5",
+    "dtype": "bfloat16",
+    "lm_head_dtype": "float32",
+    "batch_size": 1,
+    "attn_implementation": "sdpa",
+    "generation_config": null,
+    "problems_done": 152,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.48.3",
+    "python_version": "3.11.17",
+    "gpu": "NVIDIA A100-SXM4-80GB"
+  },
+  "margins_base": {
+    "model_path": "/scratch/mfazli/hf_cache/hub/models--Qwen--Qwen2.5-Coder-7B/snapshots/0396a76181e127dfc13e5c5ec48a8cee09938b02",
+    "dtype": "bfloat16",
+    "lm_head_dtype": "float32",
+    "batch_size": 1,
+    "attn_implementation": "sdpa",
+    "generation_config": null,
+    "problems_done": 152,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.48.3",
+    "python_version": "3.11.17",
+    "gpu": "NVIDIA A100-SXM4-80GB"
+  },
+  "margins_acecoder": {
+    "model_path": "/scratch/mfazli/models/acecoder-base-rule-bf16",
+    "dtype": "bfloat16",
+    "lm_head_dtype": "float32",
+    "batch_size": 1,
+    "attn_implementation": "sdpa",
+    "generation_config": null,
+    "problems_done": 152,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.48.3",
+    "python_version": "3.11.17",
+    "gpu": "NVIDIA A100-SXM4-80GB"
+  },
+  "continuation": {
+    "model": "base",
+    "model_path": "/scratch/mfazli/hf_cache/hub/models--Qwen--Qwen2.5-Coder-7B/snapshots/0396a76181e127dfc13e5c5ec48a8cee09938b02",
+    "vllm_version": "0.7.3",
+    "sampling_parameters": {
+      "n": 1,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": -1,
+      "seed": 0,
+      "repetition_penalty": 1.0,
+      "stop": [
+        "</s>",
+        "<|im_end|>",
+        "<|endoftext|>",
+        "assistant",
+        "user",
+        "_end",
+        "_start"
+      ],
+      "stop_token_ids": [
+        151645,
+        151643
+      ]
+    },
+    "total_output_cap": 8192,
+    "enable_prefix_caching": true,
+    "generation_config": null,
+    "candidate_cap": null,
+    "candidate_cap_seed": null,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.48.3",
+    "python_version": "3.11.17",
+    "gpu": "NVIDIA A100-SXM4-80GB"
+  },
+  "analysis": {
+    "candidate_cap_applied": false
+  },
+  "continuation_azr_branch": {
+    "forced_token": "AZR trace token y_t",
+    "model": "base",
+    "model_path": "/scratch/mfazli/hf_cache/hub/models--Qwen--Qwen2.5-Coder-7B/snapshots/0396a76181e127dfc13e5c5ec48a8cee09938b02",
+    "vllm_version": "0.7.3",
+    "sampling_parameters": {
+      "n": 1,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": -1,
+      "seed": 0,
+      "repetition_penalty": 1.0,
+      "stop": [
+        "</s>",
+        "<|im_end|>",
+        "<|endoftext|>",
+        "assistant",
+        "user",
+        "_end",
+        "_start"
+      ],
+      "stop_token_ids": [
+        151645,
+        151643
+      ]
+    },
+    "total_output_cap": 8192,
+    "enable_prefix_caching": true,
+    "generation_config": null,
+    "candidate_cap": null,
+    "candidate_cap_seed": null,
+    "torch_version": "2.5.1+cu124",
+    "transformers_version": "4.48.3",
+    "python_version": "3.11.17",
+    "gpu": "NVIDIA A100-SXM4-80GB"
+  }
+}

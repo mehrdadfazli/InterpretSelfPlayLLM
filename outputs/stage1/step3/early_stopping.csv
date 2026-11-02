@@ -1,0 +1,11 @@
+benchmark,scope,n,base_eot_or_stop_token,base_starts_stop_string
+pooled,all,1044,0.0,0.0038314176245210726
+pooled,confirmed,258,0.0,0.0
+gsm8k,all,156,0.0,0.0
+gsm8k,confirmed,36,0.0,0.0
+math500,all,347,0.0,0.0
+math500,confirmed,82,0.0,0.0
+minerva_math,all,71,0.0,0.028169014084507043
+minerva_math,confirmed,15,0.0,0.0
+olympiadbench,all,470,0.0,0.00425531914893617
+olympiadbench,confirmed,125,0.0,0.0

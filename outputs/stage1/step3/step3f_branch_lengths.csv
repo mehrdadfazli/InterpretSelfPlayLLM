@@ -1,0 +1,5 @@
+subset,n,median base-branch tokens,median AZR-branch tokens,median ratio base/AZR,share base branch shorter,base branch boxes an answer
+decisive,126,421.5,475.5,0.8968641283339776,0.6587301587301587,1.0
+decisive ` \(` → ` $`,20,460.0,695.5,0.7316707994373631,0.85,1.0
+both branches correct,701,285.0,295.0,0.9921875,0.5263908701854494,0.9629101283880172
+both branches wrong,127,511.0,504.0,0.9607843137254902,0.6299212598425197,1.0

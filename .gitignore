@@ -1,13 +1,69 @@
+# Python / tooling
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
-outputs/logs/
-outputs/download.log
-outputs/stage1/logs/
-outputs/stage1/*.lock
-outputs/stage1/repro/
-outputs/stage1/pilot/
-outputs/stage1/prompt_elicitation/
-outputs/stage1/samples/
-outputs/stage1/margins/
+*.log
+*.lock
+*.tmp
+
+# Machine-specific settings (copy env.example.sh to env.sh)
+env.sh
+
+# Weights, caches and local model folders (never in git)
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.npz
+hf_cache/
+local/
+
+# outputs/: everything is ignored except the small files teammates need (PACKAGING_INVENTORY.md §2).
+# Large and superseded outputs go to the shared OneDrive folder.
+outputs/*
+!outputs/stage1/
+outputs/stage1/*
+!outputs/stage1/splits/
+!outputs/stage1/selected_problems_qwenboxed.jsonl
+!outputs/stage1/reverse_problems.jsonl
+!outputs/stage1/step3_traces.jsonl
+!outputs/stage1/divergence_tokens.parquet
+!outputs/stage1/phat_qwenboxed.csv
+!outputs/stage1/sampling_performance_qwenboxed.csv
+!outputs/stage1/delta_threshold_counts_qwenboxed.csv
+!outputs/stage1/clean_filter_counts_qwenboxed.csv
+!outputs/stage1/truncation_flags_qwenboxed.csv
+!outputs/stage1/step3/
+!outputs/stage1/step3_pilot.json
+!outputs/stage1/step3_run_meta.json
+!outputs/stage1/skill/
+!outputs/stage1/weight_diff.csv
+!outputs/stage1/weight_diff_special.csv
+!outputs/stage1/weight_diff_summary.json
+!outputs/stage1/weight_diff_acecoder_heatmap.png
+!outputs/stage1/weight_diff_azr_heatmap.png
+!outputs/stage1/acecoder_functional_check.json
+# run metadata (sampling parameters, versions) of the qwen-boxed runs; the results themselves are on OneDrive
+!outputs/stage1/samples_qwenboxed/
+outputs/stage1/samples_qwenboxed/*/*
+!outputs/stage1/samples_qwenboxed/*/run_meta.json
+!outputs/stage1/repro_qwenboxed/
+outputs/stage1/repro_qwenboxed/*/*
+!outputs/stage1/repro_qwenboxed/*/run_meta.json
+!outputs/stage1/gsm8k_gate_qwenboxed/
+outputs/stage1/gsm8k_gate_qwenboxed/*/*
+!outputs/stage1/gsm8k_gate_qwenboxed/*/run_meta.json
+!outputs/stage1/prompt_elicitation/
+outputs/stage1/prompt_elicitation/*/*
+!outputs/stage1/prompt_elicitation/*/run_meta.json
+
+# Superseded azr_boxed / v2 reports and figures: in the OneDrive azr_boxed bundle, not in git.
+reports/regrade_audit.md
+reports/regrade_known_errors.md
+reports/figures/*_v2.png
+reports/figures/all_delta_ace_histograms.png
+reports/figures/all_delta_base_histograms.png
+reports/figures/clean_delta_ace_histograms.png
+reports/figures/clean_delta_base_histograms.png
+reports/figures/phat_base_vs_azr.png

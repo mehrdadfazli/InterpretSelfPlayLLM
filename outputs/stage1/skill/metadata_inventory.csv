@@ -1,0 +1,23 @@
+benchmark,field,present,distinct,examples
+gsm8k,answer,659,659,
+gsm8k,question,659,659,
+math500,answer,250,176,
+math500,level,250,5,"1, 2, 3, 4, 5"
+math500,problem,250,250,
+math500,solution,250,250,
+math500,subject,250,7,"Algebra, Counting & Probability, Geometry, Intermediate Algebra, Number Theory, Prealgebra"
+math500,unique_id,250,250,
+minerva_math,idx,136,136,
+minerva_math,problem,136,136,
+minerva_math,solution,136,136,
+minerva_math,type,136,9,"Differential Equations (18.03 Spring 2010), Dynamics and Control (2.003 Spring 2005), Ecology I (1.018J Fall 2009), Info"
+olympiadbench,answer_type,338,4,"Expression, Interval, Numerical, Tuple"
+olympiadbench,context,338,1,None
+olympiadbench,error,338,1,None
+olympiadbench,final_answer,338,274,
+olympiadbench,id,338,338,
+olympiadbench,is_multiple_answer,338,2,"False, True"
+olympiadbench,question,338,338,
+olympiadbench,solution,338,338,
+olympiadbench,subfield,338,4,"Algebra, Combinatorics, Geometry, Number Theory"
+olympiadbench,unit,338,3,"$cm^2$, None, km"
