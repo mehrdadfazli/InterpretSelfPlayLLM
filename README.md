@@ -103,6 +103,16 @@ Copying an already converted folder from a teammate is an optional shortcut. Det
 
 Raw generations (all samples with token ids), per-position margins, continuation token ids and the
 superseded azr_boxed runs are on OneDrive: **ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
+Each archive is one `.tar.gz` with repo-relative paths; the bundle's `MANIFEST.md` says which steps need which archive.
+
+**Restoring the bundle:**
+
+```bash
+# download SHA256SUMS and the .tar.gz files you need from ONEDRIVE_LINK_TBD into $BUNDLE
+(cd "$BUNDLE" && sha256sum -c --ignore-missing SHA256SUMS)
+cd <repo root>
+for f in "$BUNDLE"/*.tar.gz; do tar -xzf "$f" -C .; done
+```
 
 ## Documentation
 
