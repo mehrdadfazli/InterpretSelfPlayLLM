@@ -79,6 +79,7 @@ This follows Steps 3–7 of the proposal.
 - The paper's Appendix B (Overleaf) has placeholder figures. The replacements are
   [`paper/fig_subject_gains.pdf`](../paper/fig_subject_gains.pdf) and
   [`paper/fig_divergence.pdf`](../paper/fig_divergence.pdf); every quoted number is in
-  [`paper/appendix_numbers.csv`](../paper/appendix_numbers.csv), with the rows that don't match the text
-  marked `MISMATCH` or `AMBIGUOUS` in `how_computed`.
+  [`paper/appendix_numbers.csv`](../paper/appendix_numbers.csv). The three rows flagged `MISMATCH` or
+  `AMBIGUOUS` (GSM8K log-odds +0.035, median 6.5 candidates per problem, punctuation/whitespace 4%) have
+  been resolved in the Overleaf text; their `how_computed` notes say so.
 - Proposal Figure 3 still writes the margin as z_t (the paper now uses ℓ_t).

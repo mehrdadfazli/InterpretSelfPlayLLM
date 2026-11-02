@@ -36,9 +36,11 @@ activation patching. This is a CS795 course project at George Mason University (
   ([`outputs/stage1/step3/step3f_profile.csv`](outputs/stage1/step3/step3f_profile.csv)).
 - **AceCoder's gains are uniform across subjects; AZR's are subject-specific.** On MATH-500, the
   between-subject SD of log-odds gains is τ = 0.00 [0.00, 0.08] for AceCoder − base and
-  0.29 [0.10, 0.74] for AZR − base. AZR's largest gains are in Precalculus, Number Theory and Counting &
-  Probability ([`reports/skill_analysis.md`](reports/skill_analysis.md), follow-up 2;
-  [`outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv`](outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv)).
+  0.29 [0.10, 0.74] for AZR − base. Against the base, AZR gains most in Precalculus, Number Theory and
+  Counting & Probability; against AceCoder, the most robust self-play-specific gain is Number Theory.
+  Precalculus is shared with AceCoder, and the Counting & Probability gain rests on a few problems
+  (follow-up 3). Sources: [`reports/skill_analysis.md`](reports/skill_analysis.md), follow-ups 2 and 3;
+  [`outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv`](outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv).
 
 ## Repo map
 

@@ -23,6 +23,12 @@ STEP3 = STAGE1_OUTPUT / "step3"
 MODELS = {"base": "base", "acecoder": "AceCoder", "azr": "AZR"}
 BENCH = {"gsm8k": "GSM8K", "math500": "MATH-500", "minerva_math": "Minerva", "olympiadbench": "OlympiadBench"}
 rows: list[dict] = []
+# Flagged rows whose claim was corrected in the Overleaf text afterwards (the note is kept for the record).
+RESOLVED = {
+    "gsm8k_steps_logodds": "text now says +0.035",
+    "candidates_per_problem_median": "text now says median 6.5",
+    "decisive_token_types": "text now adds punctuation/whitespace 4%",
+}
 
 
 def rel(path: Path) -> str:
@@ -247,6 +253,8 @@ def main() -> None:
     divergence()
     OUT.parent.mkdir(exist_ok=True)
     frame = pd.DataFrame(rows)
+    for id_, note in RESOLVED.items():
+        frame.loc[frame.id == id_, "how_computed"] += f" Resolved in Overleaf text ({note})."
     frame.to_csv(OUT, index=False)
     flagged = frame[frame.how_computed.str.startswith(("MISMATCH", "AMBIGUOUS"))]
     print(f"wrote {OUT}: {len(frame)} rows, {len(flagged)} flagged")
