@@ -80,7 +80,12 @@ re-grades a few saved answers with the harness. It takes about 2 seconds:
 python scripts/smoke_check.py
 ```
 
-Expected output ends with `smoke check passed`. For models, AceCoder and Slurm, see
+Expected output ends with `smoke check passed`.
+
+**Models.** `python scripts/download.py` fetches the base and AZR checkpoints. AceCoder's original repo
+is gone from the Hub; build it from the pinned GGUF with `python scripts/convert_acecoder_gguf.py`
+(CPU, about 32 GB RAM; it downloads the 15 GB GGUF, converts it to bf16 and checks it against the base).
+Copying an already converted folder from a teammate is an optional shortcut. Details, and Slurm, in
 [docs/setup.md](docs/setup.md).
 
 ## Most important files for Stage 2
@@ -94,9 +99,8 @@ Expected output ends with `smoke check passed`. For models, AceCoder and Slurm, 
 
 ## Large files
 
-Raw generations (all samples with token ids), per-position margins, continuation token ids, the
-converted AceCoder checkpoint (15 GB) and the superseded azr_boxed runs are on OneDrive:
-**ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
+Raw generations (all samples with token ids), per-position margins, continuation token ids and the
+superseded azr_boxed runs are on OneDrive: **ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
 
 ## Documentation
 

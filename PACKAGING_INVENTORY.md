@@ -207,7 +207,7 @@ The original `TIGER-Lab/AceCoder-Qwen2.5-Coder-7B-Base-Rule` is no longer public
 | converted folder | `acecoder-base-rule-bf16/`, **15 GB**: 4 safetensors shards + index, config, generation config, tokenizer files, `conversion_meta.json` |
 | structural checks | (1) GGUF SHA256 matches; (2) config fields equal the pinned base (`model_type`, hidden/intermediate size, layers, heads, KV heads, `rope_theta`, `vocab_size`, `tie_word_embeddings`); (3) every base-tokenizer token has the same id in the GGUF vocab, and the 399 extra GGUF entries are `[PADn]`; (4) all 339 tensor names and shapes equal the base checkpoint. `conversion_meta.json` records `structural_checks_passed: true`. The functional check (`validate_acecoder.py`) compares generations and teacher-forced NLL with base. |
 | re-check today | `convert_acecoder_gguf.py --check-only` on the existing folder, 2026-11-01 (Slurm job 3083788, 65 s on CPU): **all checks passed** (SHA256, config, tokenizer, 339 tensors match the base) |
-| OneDrive | The converted bf16 folder is an OneDrive candidate, so teammates can skip the conversion. |
+| OneDrive | Not in the bundle. The default path is to download the pinned GGUF and convert it (`docs/setup.md` §4); a shared copy of the converted folder is only an optional shortcut. |
 
 ## 6. Cleanup done
 
@@ -243,11 +243,10 @@ Nothing has been uploaded. Paths are relative to `outputs/stage1/` unless noted.
 | `margins` | `margins/{base,acecoder,azr}/` (152 `.npz` + `timings.json` each) | 16 MB |
 | `divergence_tokens_full` | `divergence_tokens.parquet`. It includes the continuation texts and is the same file as in git, so this is optional. | 0.8 MB |
 | `continuations` | `step3_continuations/` (base branch) and `step3_continuations_azr/` (AZR branch, 3f), with token ids | 11 MB |
-| `acecoder_bf16` | `$ACECODER_MODEL_DIR` = `acecoder-base-rule-bf16/` (complete HF folder with `conversion_meta.json`) | 15 GB |
 | `azr_boxed_superseded` (one archive) | `samples/`, `repro/`, `pilot/`, `pilot_qwenboxed/`, `pilot_qwenboxed_idstops/`, the superseded CSV/JSON in §2, `outputs/format_check.jsonl`, `reports/regrade_{audit,known_errors}.md`, the 10 superseded figures in `reports/figures/` | 414 MB |
 | optional | `logs/` (Slurm logs) | 3.6 MB |
 
-**Total** without the optional logs: about 16 GB. The AceCoder checkpoint is 15 GB of that; the rest is about 0.9 GB.
+**Total** without the optional logs: about 0.9 GB. The converted AceCoder checkpoint is not in the bundle: teammates download the pinned GGUF and convert it (`docs/setup.md` §4).
 
 ## Decisions (2026-11-01)
 

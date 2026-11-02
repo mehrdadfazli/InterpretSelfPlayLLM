@@ -218,8 +218,8 @@ Contents and sizes are in [`PACKAGING_INVENTORY.md`](../PACKAGING_INVENTORY.md) 
 - **Current pipeline, large files:** `samples_qwenboxed/*/results.jsonl` (all 16 × 1,383 samples per model,
   with token ids), `repro_qwenboxed/`, `gsm8k_gate_qwenboxed/`, `prompt_elicitation/` (greedy outputs),
   `margins/<model>/*.npz` (per-position margins, log-probs and top-5 for all 152 traces),
-  `step3_continuations/` and `step3_continuations_azr/` (continuation token ids), and the converted
-  AceCoder checkpoint.
+  `step3_continuations/` and `step3_continuations_azr/` (continuation token ids). The converted AceCoder
+  checkpoint is not in the bundle; build it from the GGUF ([setup.md](setup.md) §4).
 - **Superseded** (bundle `azr_boxed_superseded`): the azr_boxed and v2-regrade runs and tables (`samples/`,
   `repro/`, `pilot*/`, `phat.csv`, `phat_v2.csv`, `repro_table*.csv`, `regrade_*.csv`, `prompt_elicitation*.csv`,
   `inspect_hypothesis_table*.csv`, `outputs/format_check.jsonl`), `reports/regrade_audit.md`,

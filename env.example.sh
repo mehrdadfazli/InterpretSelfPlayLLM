@@ -9,7 +9,7 @@ export PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export AZR_PROJECT_DIR="$PROJECT_DIR"
 # Clone of https://github.com/LeapLabTHU/Absolute-Zero-Reasoner checked out at the commit in configs/stage1.yaml
 export AZR_REPO_DIR=<path to Absolute-Zero-Reasoner clone>
-# AceCoder: the GGUF source download and the converted bf16 checkpoint (or the OneDrive copy)
+# AceCoder: the pinned GGUF download and the bf16 checkpoint converted from it (scripts/convert_acecoder_gguf.py)
 export ACECODER_GGUF_DIR="$SCRATCH_DIR/gguf/acecoder"
 export ACECODER_MODEL_DIR="$SCRATCH_DIR/models/acecoder-base-rule-bf16"
 

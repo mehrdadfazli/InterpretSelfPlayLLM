@@ -8,6 +8,10 @@ in the reports. "OneDrive" marks outputs that aren't in git (contents in
 [`PACKAGING_INVENTORY.md`](../PACKAGING_INVENTORY.md) §7). For why each choice was made, see
 [decisions.md](decisions.md).
 
+The instructions each step was built from are in [`docs/specs/`](specs/) (listed, in issue order, in
+[specs/README.md](specs/README.md)). Later specs supersede parts of earlier ones; where they disagree,
+[decisions.md](decisions.md) and this file describe what was actually run. Each section below links its specs.
+
 ```mermaid
 flowchart TD
     S0["S0 splits, weight audit, AceCoder<br/>splits/discovery.jsonl, weight_diff*, acecoder-base-rule-bf16/"]
@@ -30,6 +34,8 @@ GPU steps: S0 AceCoder validation, S1, S2 sampling, 3b, 3c/3d, 3f. Everything el
 **Purpose:** fix the discovery / held-out split, recover AceCoder, and measure how far each RL model moved
 from the base.
 
+**Specs:** [`stage1_agent_instructions.md`](specs/stage1_agent_instructions.md) (Step 0, AceCoder recovery; the split is under its Step 2).
+
 **Commands:**
 ```bash
 python scripts/build_stage1_splits.py          # CPU, seconds
@@ -43,7 +49,7 @@ Stage 1 ran these as one-off jobs (`sbatch --wrap` / `srun`), not from a `slurm/
 - the AZR-repo benchmark files (`$AZR_REPO_DIR`, `configs/stage1.yaml: azr_repo`) →
   `outputs/stage1/splits/{discovery,heldout}.jsonl`, `split_meta.json`. Seed 0, 50/50 stratified by
   benchmark: 1,383 / 1,383 problems (GSM8K 659, MATH-500 250, Minerva 136, OlympiadBench 338 in discovery).
-- the pinned GGUF → `$ACECODER_MODEL_DIR` (OneDrive) with `conversion_meta.json`.
+- the pinned GGUF → `$ACECODER_MODEL_DIR` with `conversion_meta.json` (not in git or OneDrive; rebuild it this way).
 - base, AZR, AceCoder checkpoints → `outputs/stage1/weight_diff.csv`, `weight_diff_special.csv`,
   `weight_diff_summary.json`, `weight_diff_{azr,acecoder}_heatmap.png`.
 - converted AceCoder vs base → `outputs/stage1/acecoder_functional_check.json`.
@@ -57,6 +63,8 @@ relative Frobenius change per tensor: AZR 6.17e-4, AceCoder 1.69e-4.
 
 **Purpose:** check that the shared prompt and the unmodified harness reproduce the published numbers
 (base and AceCoder within 3 points), and that the base is above 70% on GSM8K.
+
+**Specs:** [`stage1_agent_instructions.md`](specs/stage1_agent_instructions.md), [`stage1_resume_instructions.md`](specs/stage1_resume_instructions.md), [`qwen_boxed_switch_instructions.md`](specs/qwen_boxed_switch_instructions.md); the last one is current (prompt, grader, reproduction, gate; stop strings per decisions.md P3).
 
 **Commands:**
 ```bash
@@ -100,6 +108,8 @@ all three; MATH-500 elicitation 2.4 A100-h for all three.
 **Purpose:** estimate each model's per-problem success probability p̂ on the discovery split, and select
 the problems where AZR clearly beats the base.
 
+**Specs:** [`stage1_agent_instructions.md`](specs/stage1_agent_instructions.md), [`stage1_resume_instructions.md`](specs/stage1_resume_instructions.md), [`qwen_boxed_switch_instructions.md`](specs/qwen_boxed_switch_instructions.md); the last one is current for sampling.
+
 **Commands:**
 ```bash
 # 16 samples per problem on all 1,383 discovery problems; one job per model
@@ -130,6 +140,8 @@ python scripts/select_discovery.py --samples_dir samples_qwenboxed --cutoff 0.37
 
 **Purpose:** find the positions in AZR's correct solutions where AZR prefers its token and the base
 prefers another one, and test whether the base's choice there leads it to a wrong answer.
+
+**Specs:** [`step3_divergence_tokens_spec.md`](specs/step3_divergence_tokens_spec.md).
 
 **Commands:**
 ```bash
@@ -171,6 +183,8 @@ rewrites `reports/step3_divergence_tokens.md` without the 3f section. If you rer
 **Purpose:** separate tokens that matter from greedy noise: continue the base from AZR's own token too,
 and call a token *decisive* when that branch is correct and the base's own branch is wrong.
 
+**Specs:** [`step3f_matched_control_instructions.md`](specs/step3f_matched_control_instructions.md).
+
 **Commands:**
 ```bash
 sbatch -J s1_step3 --export=ALL,STAGE=azr slurm/step3.slurm       # step3_continuations.py --branch azr
@@ -194,6 +208,8 @@ problems; 56 reverse cases (AZR branch wrong, base branch correct).
 **Purpose:** describe which kinds of problems AZR gains on (subject, difficulty, length, code use,
 failure type), against the base and AceCoder. Hypotheses H1–H4 were pre-registered in
 [`reports/skill_hypotheses.md`](../reports/skill_hypotheses.md) (commit `a3d75d3`).
+
+**Specs:** [`skill_analysis_instructions.md`](specs/skill_analysis_instructions.md), [`skill_followups_instructions.md`](specs/skill_followups_instructions.md) (pre-registered H1–H4, then the post-hoc follow-ups).
 
 **Commands:** run the notebook (CPU, about 2 minutes):
 ```bash

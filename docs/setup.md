@@ -97,45 +97,45 @@ python scripts/download.py
 Hub. We use a bf16 checkpoint converted from a third-party f16 GGUF export
 (`mradermacher/AceCoder-Qwen2.5-Coder-7B-Base-Rule-GGUF` @ `3c66f4f4898082f5acacfb0ded01109e967dfebc`,
 file `AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf`, SHA256
-`d5e9f7b2a1134e881478d85e191c272cd880d7b29b16893910dcea7bd52039dc`). There are two ways to get it:
-
-**(a) Download the converted folder (recommended).** Download `acecoder-base-rule-bf16/` (15 GB)
-from the OneDrive folder linked in the [README](../README.md#large-files) into `$ACECODER_MODEL_DIR`,
-then check it:
+`d5e9f7b2a1134e881478d85e191c272cd880d7b29b16893910dcea7bd52039dc`). Download and convert it on CPU
+(about 32 GB RAM and 30 GB disk). The conversion took under 3 minutes on Hopper, plus the 15 GB download:
 
 ```bash
-python scripts/convert_acecoder_gguf.py --check-only
-```
-
-It should print `All checks passed: SHA256, config, tokenizer, 339 tensors match the base.`
-`--check-only` also needs the GGUF file itself (it re-hashes it and reads its vocab), and it stops with
-`FileNotFoundError` if the file isn't in `$ACECODER_GGUF_DIR`. Download it first (15 GB):
-
-```bash
-huggingface-cli download mradermacher/AceCoder-Qwen2.5-Coder-7B-Base-Rule-GGUF \
-    AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf \
-    --revision 3c66f4f4898082f5acacfb0ded01109e967dfebc --local-dir "$ACECODER_GGUF_DIR"
-```
-
-If you skip the check, `conversion_meta.json` in the downloaded folder records the checks from the
-original conversion (`structural_checks_passed: true`).
-
-**(b) Convert it yourself** (CPU, about 32 GB RAM and 30 GB disk; the conversion took under 3 minutes
-on Hopper, plus the 15 GB download):
-
-```bash
+source env.sh
 python scripts/convert_acecoder_gguf.py
 ```
 
-[`scripts/convert_acecoder_gguf.py`](../scripts/convert_acecoder_gguf.py) downloads the GGUF if it's
-missing, converts it to bf16 safetensors with the base tokenizer, writes `conversion_meta.json`, and
-runs these checks:
+[`scripts/convert_acecoder_gguf.py`](../scripts/convert_acecoder_gguf.py) downloads the pinned GGUF into
+`$ACECODER_GGUF_DIR` if it's missing, converts it to bf16 safetensors with the base tokenizer into
+`$ACECODER_MODEL_DIR`, writes `conversion_meta.json`, and runs these checks:
 1. the GGUF SHA256 matches the pinned hash;
 2. the config fields (`model_type`, hidden and intermediate size, layers, heads, KV heads,
    `rope_theta`, `vocab_size`, `tie_word_embeddings`) equal the pinned base;
 3. every base-tokenizer token has the same id in the GGUF vocab, and the 399 extra GGUF entries are
    `[PADn]` padding slots;
 4. all 339 tensor names and shapes equal the base checkpoint.
+
+To re-run the checks later on an existing folder:
+
+```bash
+python scripts/convert_acecoder_gguf.py --check-only
+```
+
+It should print `All checks passed: SHA256, config, tokenizer, 339 tensors match the base.` It needs the
+GGUF file in `$ACECODER_GGUF_DIR` as well as the converted folder, and stops with `FileNotFoundError`
+without it.
+
+**Optional shortcut:** if a teammate shares a copy of the converted `acecoder-base-rule-bf16/` folder
+(it is not in the OneDrive bundle), you can copy it into `$ACECODER_MODEL_DIR` instead of converting. Its `conversion_meta.json`
+records the original checks (`structural_checks_passed: true`); to re-run them, put the GGUF in
+`$ACECODER_GGUF_DIR` first:
+
+```bash
+huggingface-cli download mradermacher/AceCoder-Qwen2.5-Coder-7B-Base-Rule-GGUF \
+    AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf \
+    --revision 3c66f4f4898082f5acacfb0ded01109e967dfebc --local-dir "$ACECODER_GGUF_DIR"
+python scripts/convert_acecoder_gguf.py --check-only
+```
 
 The GPU functional check [`scripts/validate_acecoder.py`](../scripts/validate_acecoder.py) compares
 generations and teacher-forced NLL with the base. Its Stage 1 result is
