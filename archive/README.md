@@ -24,3 +24,4 @@ extractor now read `from extract_v2 import ...`, so put `archive/src` on `PYTHON
 | `slurm/stage1_elicitation.slurm` | MATH-500 greedy with the qwen-boxed prompt (elicitation mode, AZR extractor, no stop ids) | One-off diagnosis. Its outputs (`outputs/stage1/prompt_elicitation/`, re-graded with the harness) are still the MATH-500 greedy numbers in the summary. |
 | `slurm/run_notebook.slurm` | Ran `notebooks/01_format_check.ipynb` on a GPU node | Goes with that notebook. |
 | `notebooks/01_format_check.ipynb` | First prompt-format check of base vs AZR (outputs cleared) | One-off diagnosis before Stage 1. |
+| `PROJECT_SUMMARY.md` | Write-up of the October format study (AZR vs base on MATH-500 under several prompt formats, `notebooks/01_format_check.ipynb`) | Pre-Stage 1 diagnosis. The current setup and results are in `docs/` and `README.md`. |

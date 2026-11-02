@@ -1,68 +1,112 @@
-# azr-interp
+# Interpreting code-to-math transfer in self-play LLMs (Stage 1)
 
-Sandbox comparing **AZR-Coder-7B** (`andrewzh/Absolute_Zero_Reasoner-Coder-7b`, the checkpoint linked from
-[LeapLabTHU/Absolute-Zero-Reasoner](https://github.com/LeapLabTHU/Absolute-Zero-Reasoner)) with its base model
-**Qwen/Qwen2.5-Coder-7B** on MATH-500 (`HuggingFaceH4/MATH-500`).
+AZR-Coder-7B was trained with self-play RL on code only (Absolute Zero), yet it beats its base model
+Qwen2.5-Coder-7B, and AceCoder (the same base, trained with ordinary code RL on verifiable test rewards),
+on math. We want to know which internal changes make this possible. Stage 1 measures where AZR's math
+advantage shows up, behaviorally and token by token. Stage 2 locates the components responsible with
+activation patching. This is a CS795 course project at George Mason University (GMU).
 
-## Where things live
+## Status
 
-| What | Path |
+- **Stage 1** (behavioral analysis and divergence tokens) is complete.
+- **Stage 2** (activation patching) is next; start with [docs/handoff.md](docs/handoff.md).
+
+## Results at a glance
+
+- **Our setup reproduces the paper's numbers.** With one shared prompt and the unmodified Qwen2.5-Math
+  harness, greedy accuracy for the base and AceCoder is within 1.2 points of the published numbers: base 54.6 / 21.6, AceCoder
+  61.8 / 28.6 on MATH-500 / OlympiadBench, vs 54.0 / 21.9 and 62.8 / 27.4 in the paper
+  ([`reports/qwenboxed_results.md`](reports/qwenboxed_results.md), "Reproduction check").
+- **AZR leads on every benchmark of the discovery split** (1,383 problems × 16 samples, T = 0.6).
+  Sampled accuracy for base / AceCoder / AZR:
+  GSM8K 0.799 / 0.853 / 0.875, MATH-500 0.538 / 0.610 / 0.710, Minerva 0.171 / 0.269 / 0.301,
+  OlympiadBench 0.193 / 0.245 / 0.323. That is +7.6 to +17.2 points over the base and +2.2 to +10.0 over
+  AceCoder ([`outputs/stage1/sampling_performance_qwenboxed.csv`](outputs/stage1/sampling_performance_qwenboxed.csv)).
+- **152 problems were selected** where AZR clearly beats the base: Δ(AZR − base) ≥ 0.375, after removing
+  problems where the base mostly fails on format
+  ([`outputs/stage1/selected_problems_qwenboxed.jsonl`](outputs/stage1/selected_problems_qwenboxed.jsonl)).
+- **Divergence tokens.** Teacher-forcing AZR's correct solutions gave **1,044 candidate tokens** (AZR prefers
+  its token, the base prefers another). For **258** of them, the base continuing from its own choice
+  answers wrong. For **126**, in **95 problems**, it is additionally right when it continues from AZR's token
+  instead: these are the *decisive* tokens. There are **56 reverse cases**, where AZR's token makes the base
+  wrong ([`outputs/stage1/step3/step3f_outcomes.csv`](outputs/stage1/step3/step3f_outcomes.csv),
+  [`reports/step3_divergence_tokens.md`](reports/step3_divergence_tokens.md), "Step 3f").
+- **Decisive tokens are early near-ties.** Their median relative position in the trace is 0.086, and the
+  median margins are only m_AZR 0.49 and m_base −0.37
+  ([`outputs/stage1/step3/step3f_profile.csv`](outputs/stage1/step3/step3f_profile.csv)).
+- **AceCoder's gains are uniform across subjects; AZR's are subject-specific.** On MATH-500, the
+  between-subject SD of log-odds gains is τ = 0.00 [0.00, 0.08] for AceCoder − base and
+  0.29 [0.10, 0.74] for AZR − base. AZR's largest gains are in Precalculus, Number Theory and Counting &
+  Probability ([`reports/skill_analysis.md`](reports/skill_analysis.md), follow-up 2;
+  [`outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv`](outputs/stage1/skill/followups/subject_heterogeneity_logodds.csv)).
+
+## Repo map
+
+| path | contents |
 |---|---|
-| Code, notebooks, small outputs | `/projects/zzhu20/Mehrdad/InterpLLM/azr-interp` |
-| Conda env `azr` (Python 3.11) | `/projects/zzhu20/Mehrdad/miniforge/envs/azr` |
-| HF cache (weights + datasets) | `/scratch/$USER/hf_cache` |
-| pip / conda package caches | `/scratch/$USER/pip_cache`, `/scratch/$USER/conda_pkgs` |
+| [`configs/`](configs/) | `stage1.yaml`: models and revisions, prompt, stop strings and ids, sampling, vLLM settings |
+| [`src/stage1/`](src/stage1/) | Library code: config loader, harness wrapper, grading, Step 3 helpers, skill analysis |
+| [`scripts/`](scripts/) | One script per pipeline step, plus `smoke_check.py` and the paper-figure scripts |
+| [`slurm/`](slurm/) | Batch jobs for generation (`stage1_qwenboxed.slurm`) and Step 3 (`step3.slurm`) |
+| [`tests/`](tests/) | `pytest` tests: harness, grading, Step 3 helpers, skill features |
+| [`outputs/stage1/`](outputs/stage1/) | Small committed outputs: splits, p̂, selected problems, traces, divergence tokens, tables |
+| [`reports/`](reports/) | Write-ups, analysis notebooks and figures |
+| [`paper/`](paper/) | Appendix figures (PDF) and `appendix_numbers.csv` |
+| [`notebooks/`](notebooks/) | `02_inspect_outputs.ipynb`: browse saved generations, regenerate on a GPU |
+| [`docs/`](docs/) | Setup, pipeline, decisions, results index, Stage 2 hand-off |
+| [`archive/`](archive/) | Superseded code (azr_boxed prompt, v2 extractor, one-off diagnoses); see its README |
+| [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) | Inventory of code, outputs and the OneDrive bundle |
 
-`/scratch` is purged after 90 days. If the weights disappear, re-download with `python scripts/download.py`.
-
-## Activate the environment
-
-```bash
-cd /projects/zzhu20/Mehrdad/InterpLLM/azr-interp
-source env.sh          # sets HF_HOME etc. to /scratch and activates the `azr` conda env
-```
-
-The env is registered as the Jupyter kernel **Python (azr)**.
-
-## Run the notebook as a batch job (simplest)
+## Quickstart
 
 ```bash
-sbatch scripts/run_notebook.slurm     # executes notebooks/01_format_check.ipynb in place on 1 A100-80GB
-squeue -u $USER                       # log: outputs/logs/azr_format_check_<jobid>.out
+git clone git@github.com:mehrdadfazli/InterpretSelfPlayLLM.git
+cd InterpretSelfPlayLLM
+conda create -n azr python=3.11 -y && conda activate azr
+pip install -r requirements.txt
+# harness and benchmark files, at the pinned commit (anywhere; its path goes into env.sh)
+git clone https://github.com/LeapLabTHU/Absolute-Zero-Reasoner.git ../Absolute-Zero-Reasoner
+git -C ../Absolute-Zero-Reasoner checkout 484afa480c8f6fd77faa3d35451f24f287f58ee1
+cp env.example.sh env.sh               # fill in SCRATCH_DIR, CONDA_ROOT, AZR_REPO_DIR
+source env.sh
+pytest
 ```
 
-Results: `outputs/format_check.jsonl` (one row per model x format x problem).
-The login node has no GPU. Use `--partition=gpuq` in the script if `contrib-gpuq` is busy.
+**No-GPU check.** This uses only committed files plus the AZR repo clone; no weights and no OneDrive
+files. It loads `step3_traces.jsonl` and `divergence_tokens.parquet`, checks that they agree, and
+re-grades a few saved answers with the harness. It takes about 2 seconds:
 
-## Interactive Jupyter on a compute node
+```bash
+python scripts/smoke_check.py
+```
 
-1. Get a GPU node (from the login node):
-   ```bash
-   salloc -p contrib-gpuq --qos=gpu --gres=gpu:A100.80gb:1 -c 4 --mem=64G -t 4:00:00
-   ```
-2. On the compute node:
-   ```bash
-   cd /projects/zzhu20/Mehrdad/InterpLLM/azr-interp && source env.sh
-   jupyter lab --no-browser --ip=$(hostname) --port=8888
-   ```
-   Note the node name (e.g. `gpu029`) and the token URL it prints.
-3. On your laptop, tunnel through the login node and open `http://localhost:8888/?token=...`:
-   ```bash
-   ssh -N -L 8888:gpu029:8888 mfazli@hopper.orc.gmu.edu
-   ```
+Expected output ends with `smoke check passed`. For models, AceCoder and Slurm, see
+[docs/setup.md](docs/setup.md).
 
-Alternatively, in Cursor/VS Code: open the notebook, choose "Existing Jupyter Server", paste
-`http://<node>:8888/?token=...`, and select the **Python (azr)** kernel.
+## Most important files for Stage 2
 
-## Notebook: `notebooks/01_format_check.ipynb`
+| file | what it is |
+|---|---|
+| [`outputs/stage1/step3_traces.jsonl`](outputs/stage1/step3_traces.jsonl) | AZR's correct solution for each of the 152 problems, as exact prompt and output token ids |
+| [`outputs/stage1/divergence_tokens.parquet`](outputs/stage1/divergence_tokens.parquet) | One row per candidate token: position, margins under the three models, both continuation outcomes, `decisive`. Column meanings: [docs/results_index.md](docs/results_index.md#divergence_tokensparquet) |
+| [`outputs/stage1/selected_problems_qwenboxed.jsonl`](outputs/stage1/selected_problems_qwenboxed.jsonl) | The 152 problems with question, gold answer, p̂ and Δ |
+| [`configs/stage1.yaml`](configs/stage1.yaml) | Model revisions, prompt, stop strings and ids, sampling settings |
 
-Plain `transformers`, bf16, greedy. Both models are loaded at once (~31 GB). Edit the **Config** cell to change
-`N_PROBLEMS`, `PROBLEM_IDS`, `SEED`, `BATCH_SIZE` or the formats:
+## Large files
 
-- **A_direct**: `{problem}\nAnswer:` (32 tokens)
-- **B_direct_instr**: `{problem}\nRespond with only the final answer.\nAnswer:` (32 tokens)
-- **C_azr_train**: AZR training template, verbatim from `absolute_zero_reasoner/data_construction/process_data.py`, ending in `Assistant: <think>` (4096 tokens)
-- **D_azr_boxed_eval**: AZR's `azr_boxed` MATH eval template from `evaluation/math_eval/eval/utils.py`, the one used for Coder-7B (4096 tokens)
+Raw generations (all samples with token ids), per-position margins, continuation token ids, the
+converted AceCoder checkpoint (15 GB) and the superseded azr_boxed runs are on OneDrive:
+**ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
 
-Prompts are fed as raw strings (AZR's training uses a pass-through chat template). `BATCH_SIZE>1` uses left-padded
-batched greedy decoding, which can differ from single-prompt greedy in rare tokens. Set `BATCH_SIZE=1` for exactness.
+## Documentation
+
+- [docs/setup.md](docs/setup.md): environment, `env.sh`, AZR repo, models (including AceCoder), Slurm.
+- [docs/pipeline.md](docs/pipeline.md): every step with commands, inputs, outputs and cost.
+- [docs/decisions.md](docs/decisions.md): design decisions, alternatives and dead ends. Read it before
+  changing the pipeline.
+- [docs/results_index.md](docs/results_index.md): every committed output, with data dictionaries.
+- [docs/handoff.md](docs/handoff.md): where things stand and the suggested Stage 2 plan.
+- Reports: [`reports/qwenboxed_results.md`](reports/qwenboxed_results.md),
+  [`reports/step3_divergence_tokens.md`](reports/step3_divergence_tokens.md),
+  [`reports/skill_analysis.md`](reports/skill_analysis.md), and the chronological run log
+  [`reports/stage1_summary.md`](reports/stage1_summary.md).

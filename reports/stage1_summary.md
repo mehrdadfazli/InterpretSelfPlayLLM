@@ -1,5 +1,12 @@
 # Stage 1 status: stopped after reproduction check
 
+> **How to read this file.** This is the chronological Stage 1 run log. It includes the superseded
+> `azr_boxed` prompt and the v2 re-grade, which were later replaced by the `qwen-boxed` prompt and the
+> standard harness grader (section "Switch to qwen-boxed + harness grader" onward). The current pipeline
+> and results are documented in [`docs/`](../docs/) and the [README](../README.md). Some links below point
+> to superseded files (`reports/regrade_*.md`, figures without the `_qwenboxed` suffix, azr_boxed CSVs) that
+> are not in git; they are in the OneDrive `azr_boxed_superseded` bundle (`PACKAGING_INVENTORY.md` §7).
+
 ## Step 0: checkpoint recovery and weight audit
 
 The AceCoder f16 GGUF was pinned at revision `3c66f4f4` with SHA256

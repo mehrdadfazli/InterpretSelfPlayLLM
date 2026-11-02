@@ -256,4 +256,4 @@ Nothing has been uploaded. Paths are relative to `outputs/stage1/` unless noted.
 3. **Branch:** pushed as `main`.
 4. **Superseded reports and figures:** not in git; they go to the OneDrive `azr_boxed_superseded` bundle.
 
-Still open: the pre-existing broken Step 2 cell in `reports/stage1_analysis.ipynb` (renamed figure).
+The broken Step 2 cell in `reports/stage1_analysis.ipynb` was fixed in packaging step 2 (it now reads the `_qwenboxed` files). Docs for teammates are in `README.md` and `docs/`.
