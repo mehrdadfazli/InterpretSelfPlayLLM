@@ -206,7 +206,7 @@ The original `TIGER-Lab/AceCoder-Qwen2.5-Coder-7B-Base-Rule` is no longer public
 | conversion | `source env.sh && python scripts/convert_acecoder_gguf.py` (CPU, about 32 GB RAM; downloads the GGUF to `$ACECODER_GGUF_DIR` if missing, writes `$ACECODER_MODEL_DIR`) |
 | converted folder | `acecoder-base-rule-bf16/`, **15 GB**: 4 safetensors shards + index, config, generation config, tokenizer files, `conversion_meta.json` |
 | structural checks | (1) GGUF SHA256 matches; (2) config fields equal the pinned base (`model_type`, hidden/intermediate size, layers, heads, KV heads, `rope_theta`, `vocab_size`, `tie_word_embeddings`); (3) every base-tokenizer token has the same id in the GGUF vocab, and the 399 extra GGUF entries are `[PADn]`; (4) all 339 tensor names and shapes equal the base checkpoint. `conversion_meta.json` records `structural_checks_passed: true`. The functional check (`validate_acecoder.py`) compares generations and teacher-forced NLL with base. |
-| re-check today | `convert_acecoder_gguf.py --check-only` on the existing folder: _pending (CPU job queued)_ |
+| re-check today | `convert_acecoder_gguf.py --check-only` on the existing folder, 2026-11-01 (Slurm job 3083788, 65 s on CPU): **all checks passed** (SHA256, config, tokenizer, 339 tensors match the base) |
 | OneDrive | The converted bf16 folder is an OneDrive candidate, so teammates can skip the conversion. |
 
 ## 6. Cleanup done
