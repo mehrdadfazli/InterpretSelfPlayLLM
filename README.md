@@ -13,10 +13,13 @@ University (GMU).
 - **Stage 1** (behavioral analysis and divergence tokens) is complete.
 - **Stage 2** is in progress. Cross-model activation patching localizes AZR's margin gain at the
   decisive math tokens to 16 components (13 MLPs in layers 12–25 and 3 attention heads; 90% of the
-  all-component effect); the same components carry AZR's shift on code and on non-decisive tokens too.
-  A logged 200-step re-run of AZR tracks them during self-play, and data attribution (MDA's score with
-  identity curvature) ranks the logged self-play samples by how much they move them. Methods, results
-  and status: [docs/stage2.md](docs/stage2.md).
+  all-component effect); largely the same components carry AZR's shift on code and on non-decisive
+  tokens too (top-16 overlap 14 of 16 on code tokens, 15–16 of 16 on non-decisive ones). A logged
+  200-step re-run of AZR tracks them during self-play. Data attribution (MDA's score with identity
+  curvature) ranks the logged self-play samples by how much a gradient step on each, through these
+  components' weights, would raise AZR's margin at those tokens; short retraining on the top- vs
+  bottom-ranked samples moves it up vs down beyond every random draw. Methods, results and status:
+  [docs/stage2.md](docs/stage2.md).
 
 ## Results at a glance
 
@@ -113,7 +116,8 @@ Copying an already converted folder from a teammate is an optional shortcut. Det
 Raw generations (all samples with token ids), per-position margins, continuation token ids and the
 superseded azr_boxed runs are on OneDrive: **ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
 Stage 2's raw outputs (patching parquets, per-step attribution scores, CRUXEval samples, job logs) are only
-under `outputs/stage2/` on the cluster's /scratch, and the logged AZR re-run (bf16 checkpoints every 10 steps,
+on the cluster's /scratch: under `outputs/stage2/`, plus the 3B sampling runs in
+`outputs/stage1/samples_qwenboxed/{base3b,azr3b}/`. The logged AZR re-run (bf16 checkpoints every 10 steps,
 per-step batch dumps) is under `/scratch/bwei2/azr_rerun/`; neither is in the OneDrive bundle yet.
 Each archive is one `.tar.gz` with repo-relative paths; the bundle's `MANIFEST.md` says which steps need which archive.
 

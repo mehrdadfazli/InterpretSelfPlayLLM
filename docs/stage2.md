@@ -45,7 +45,7 @@ more stable when the runner-up token changes under patching.
 | 2d | Reverse patching base → AZR at the same sets (`--target azr --source base`) | done |
 | 3 | Code reuse: the same localization on divergence tokens from AZR's own task types (CRUXEval output and input prediction ≈ deduction / abduction; `stage2_code_sample.py`, `stage2_code_divergence.py`); overlap of the two component rankings vs a permutation null | done |
 | 4 | Dynamics: F, the selected components' patching effect, and math accuracy at each kept checkpoint of the re-run (`stage2_dynamics.py`) | done: 7B re-run, steps 1–200, 20 kept checkpoints |
-| 5 | Attribution: MDA's score (Chen, Luo, Pan, arXiv 2601.21996) with Ĥ = I and the policy-gradient loss L_i = −Σ_t A_t log π(y_t) of logged rollout i in place of the LM loss, i.e. ⟨∇F(θ_k), −∇L_i(θ_k)⟩ with F the mean logit difference at the probe tokens, restricted to the selected components' parameters (MLP weights; q_proj rows and bias and o_proj columns of the heads), at the latest kept checkpoint θ_k before the sample's step; validated by short retraining from θ_k on top- vs random- vs bottom-scored logged samples (`stage2_attribution.py`, `stage2_counterfactual.py`); EK-FAC (MDA's curvature) as an ablation (`stage2_ekfac.py`) | done for the 3B control and 7B steps 1–200. Counterfactual gate (top > every random draw > bottom) passed at k = 20, 50, 70, 80, 100, 120 (7B, 16 components trained) and k = 30, 50 (3B, all weights; also components only); k = 150, 180: gate passed (standard conditions), task types running. EK-FAC ranking: same counterfactual effect within ±6% (3B k = 30; 7B k = 80, 120) |
+| 5 | Attribution: MDA's score (Chen, Luo, Pan, arXiv 2601.21996) with Ĥ = I and the policy-gradient loss L_i = −Σ_t A_t log π(y_t) of logged rollout i in place of the LM loss, i.e. ⟨∇F(θ_k), −∇L_i(θ_k)⟩ with F the mean logit difference at the probe tokens, restricted to the selected components' parameters (MLP weights; q_proj rows and bias and o_proj columns of the heads), at the latest kept checkpoint θ_k before the sample's step; validated by short retraining from θ_k on top- vs random- vs bottom-scored logged samples (`stage2_attribution.py`, `stage2_counterfactual.py`); EK-FAC (MDA's curvature) as an ablation (`stage2_ekfac.py`) | done for the 3B control and 7B steps 1–200. Counterfactual gate (top > every random draw > bottom) passed at k = 20, 50, 70, 80, 100, 120 (7B, 16 components trained) and k = 30, 50 (3B, all weights; also components only); k = 150, 180: gate passed (standard conditions), task types running. EK-FAC ranking: counterfactual effect within 10% of the identity ranking's (14 of 16 cells within ±6%; 3B k = 30; 7B k = 80, 120) |
 
 ## Patching definition (`src/stage2/patching.py`)
 
@@ -313,7 +313,7 @@ reach the forward pass (3B, k = 30, components only: top +0.007 vs +0.079 in fp3
 figures. The 7B counterfactual therefore runs in fp32, components only, split over 2 GPUs
 (`--device-map auto`), after the 7B run ends.
 
-## 7B re-run: dynamics, attribution and counterfactuals (from 2026-11-19 night)
+## 7B re-run and the attribution method (from 2026-11-19 night)
 
 ### 7B plan (from 2026-11-19 night)
 
@@ -365,7 +365,8 @@ figures. The 7B counterfactual therefore runs in fp32, components only, split ov
 - Dynamics at steps 10 / 20 / 30 (job 3827193): F −0.611 / −0.633 / −0.639 (base −0.584, released
   AZR +0.784), i.e. a small, steady drift *away* from AZR's math preference (−0.055 by step 30, 4% of
   the base → AZR gap), while AZR's token becomes argmax at 1 / 3 / 6 of 126 decisive tokens. The
-  change that does happen sits in the same 16 components: patch_S / patch_all = −0.032 / −0.027,
+  change that does happen passes through the same 16 components (mediation; see the steps 1–200
+  section): patch_S / patch_all = −0.032 / −0.027,
   −0.057 / −0.049, −0.057 / −0.054 (S share 1.05–1.18). The pilot scores at θ_10 sum negative over
   steps 11–12 (−4,526 and −104), the same sign as the measured change from step 10 to 20 (one
   interval, a sign check only). Among the 96 pilot samples, rewarded ones (adv > 0) score positive
@@ -397,9 +398,10 @@ figures. The 7B counterfactual therefore runs in fp32, components only, split ov
 - AZR's token becomes the argmax at a steadily growing share of decisive tokens from the start
   (0 → 23%, 29 of 126), including the steps where mean F falls: some tokens flip toward AZR while
   others move away. Per-token tracking is the next check.
-- The change sits in the 16 localized components throughout (patch_S ≈ 0.93–1.0 of patch_all once
-  the change is non-trivial), so the re-run is building the same mechanism as the released model,
-  not a different one.
+- The change passes through (is mediated by) the 16 localized components throughout (patch_S ≈
+  0.93–1.0 of patch_all once the change is non-trivial; mediation, not where the weights changed, see
+  the steps 1–200 section), so the re-run builds up the same pathway as the released model, not a
+  different one.
 - Accuracy on the 300-problem sample stays within 0.57–0.60 (noisy).
 - Consequence for attribution: the steps where F rises (71–100) are the interval to attribute;
   counterfactuals at k = 70 or 80 are more informative than k = 50.
@@ -440,7 +442,8 @@ Two things the 3B control did not show:
 - **The reward's relation to the math mechanism changes sign during training.** P(score > 0) for
   rewarded (advantage > 0) vs penalized samples: steps 1–30 (F dips) 0.37–0.49 vs 0.55–0.58 in every
   task type; steps 31–70 (flat) ≈ 0.5 vs 0.5; steps 71–100 (F rises) 0.56–0.65 vs 0.35–0.45. The
-  reward-only counterfactual agrees: no effect at k = 50, +0.148 / −0.122 at k = 80. Early on, what
+  reward-only counterfactual agrees: no effect of the highest-advantage samples at k = 50 (the
+  lowest-advantage ones: −0.016, just below the random range), +0.148 / −0.122 at k = 80. Early on, what
   the reward promotes moves the model away from AZR's math behaviour; from about step 70 it moves
   toward it.
 
@@ -482,6 +485,10 @@ The gate (top > every random > bottom) passes at all six. The prediction made be
 reward has no detectable effect on F at k = 20, 50 and 100, and a clear one at k = 70 and 80
 (weaker at 120). "The reward's relation to F changes sign" is too strong; what holds is that the
 reward is unrelated to the math mechanism early and aligned with it around steps 70–90.
+(Corrected in the steps 1–200 section: "no detectable effect" holds for both conditions at k = 20 and
+for the highest-advantage condition at k = 50 and 100; the lowest-advantage samples lower F below
+every random draw at every k ≥ 50, and the highest-advantage samples raise it above every random draw
+at k = 70, 80, 120, 150 and 180.)
 
 **Checks over 13 intervals (steps 1–130;** `analysis/attribution_azr_coder7b_logged_math7b_*.csv`**):**
 measured ΔF vs first-order prediction from the 16 components' weight change: Pearson 0.98, sign
@@ -506,13 +513,16 @@ not predict (their net score at k = 80 is positive). One draw per type, so repli
 1 and 2 at k = 70, 80, 120 is queued (jobs of "task-type replication" in jobs.txt; results rows now
 carry `seed`).
 
-**Content (top vs bottom 5% by normalized score, 2,489 samples each, rewarded samples only;**
-`analysis/content_azr_coder7b_logged_steps1-130.csv`, re-created on 2026-11-26 with `--steps 1 130`
-after the steps 1–200 run overwrote the untagged CSV**).** Top-scored samples promote inline code
-(" &#96;" z 38, "&#96;" 30, "&#96;.\n" 19, " &#96;[" 16), digits, "sum", " For", " step", " **";
-bottom-scored samples promote generic narration and boilerplate (" code" −13, " snippet" −11, " I"
-−11, " can" −11, " we" −10, " To" −8, "The" −8, " defines" −8, the answer/think tag characters "<",
-"</", ">", "<|endoftext|>" −8). Much stronger than at 3B (max |z| 38 vs 8), still descriptive.
+**Content (top vs bottom 5% by normalized score, 2,489 per side, of which the 1,633 top and 1,404
+bottom rewarded samples are counted; `analysis/content_azr_coder7b_logged_steps1-130.csv`, re-created
+on 2026-11-26 with `--steps 1 130` after the steps 1–200 run overwrote the untagged CSV).** Top-scored
+samples promote inline code (" &#96;" z 38, "&#96;" 30, "&#96;.\n" 19, " &#96;[" 16), digits, "sum",
+" For", " step", " **"; bottom-scored samples write code without backticks (" f" −15, " [" −11, the
+counterparts of the top's "f" and " &#96;[") and narrate more (" code" −13, " snippet" −11, " I" −11,
+" can" −11, " To" −8, "The" −8, " defines" −8). The answer/think tags, "<|endoftext|>" (z −7 to −12)
+and " we" (−10; 1.51 per response in both groups) are bottom-enriched because rewarded bottom-scored
+responses are shorter (210 vs 280 tokens; see the length offset in the steps 1–200 section). Much
+stronger than at 3B (max |z| 38 vs 8), still descriptive.
 
 ### Relation to Mechanistic Data Attribution (MDA; Chen, Luo, Pan, arXiv 2601.21996, ICML 2026)
 
@@ -530,7 +540,7 @@ a triple (monitoring metric μ, subspace projection π, probe function f_probe o
 |---|---|
 | unit: induction / previous-token head | the 16 components localized by cross-model patching |
 | μ: prefix-matching score over training | F (margin of AZR's token at the 126 decisive tokens) per checkpoint |
-| π: the head's parameters | the 13 MLPs' weights + q_proj rows / o_proj columns of the 3 heads (`component_slices`) |
+| π: the head's parameters | the 13 MLPs' weights + q_proj rows and bias / o_proj columns of the 3 heads (`component_slices`) |
 | f_probe: head's logit contribution on synthetic repeated sequences | mean logit difference (AZR's token vs the base's) at the decisive tokens |
 | L(z_train): LM loss of a training sequence | policy-gradient loss −Σ_t A_t log π(y_t) of one logged rollout |
 | Ĥ⁻¹: EK-FAC | identity (our score is MDA's Eq. 2 with Ĥ = I, i.e. first order) |
@@ -561,11 +571,14 @@ the identity version by rank correlation and by the same counterfactual (results
 
 Input prediction replicates: 8 of 9 draws are above every mixed random draw at the same checkpoint
 (means +0.116 / +0.149 / +0.101 vs +0.031 / +0.054 / +0.052). The negative effect of output
-prediction at k = 80 (seed 0) does not replicate; output prediction is at or above the mixed random
-level (means +0.058 / −0.006 / +0.075 vs +0.031 / +0.054 / +0.052; 3 of 9 draws above every mixed
-random draw). Proposer tasks are at or below the random mean except gen_code_f at k = 70 (mean +0.067;
-seeds 1 and 2 above every mixed random draw). So the solver's abduction task is the one
-task type that moves the math mechanism more than a random batch, in the scores and causally.
+prediction at k = 80 (seed 0) does not replicate; output prediction is at the mixed random level on
+average (means +0.058 / −0.006 / +0.075 vs +0.031 / +0.054 / +0.052: above at k = 70 and 120, below
+at k = 80; 3 of 9 draws above every mixed random draw, 1 below every one). Proposer tasks are at or
+below the random mean except gen_code_f at k = 70 (mean +0.067; seeds 1 and 2 above every mixed random
+draw). So the solver's abduction task is the only task type that moves the math mechanism more than a
+random batch at every checkpoint tested, in the scores and causally (output prediction and gen_code_f
+exceed the random level only at some checkpoints or seeds; see also k = 150 and 180 in the steps
+1–200 section).
 
 ### EK-FAC variant of the score (MDA's curvature term)
 
@@ -575,9 +588,10 @@ task type that moves the math mechanism more than a random batch, in the scores 
 linear map, Fisher with labels sampled from the model, token-level A and S with 1e-6 jitter,
 sequence-level eigenvalue fit, damping λ + 0.1·mean(λ) clamped at 1e-5. Ours: response positions
 only, head slices as blocks (bias as an input column), eigendecomposition in float64, 512 logged
-rollouts per pass from steps k+1..k+10. Running on 3B (k = 30, job 3847745) to validate the pipeline;
-the 7B runs (k = 80, 120; 68.5 GB of factors, 2 A100-80GB) wait for the per-user A100 cap, which the
-7B training run (restarted Nov 21 17:32 from step 130) and FaithEvo fill.
+rollouts per pass from steps k+1..k+10. As of Nov 21: run on 3B first (k = 30, job 3847745) to
+validate the pipeline; the 7B runs (k = 80, 120; 68.5 GB of factors, 2 A100-80GB) waited for the
+per-user A100 cap, which the 7B training run (restarted Nov 21 17:32 from step 130) and FaithEvo
+filled. All of these finished; results below.
 
 **EK-FAC on 3B, k = 30 (code target; job 3847745, 54 min on one 40 GB slice).** 45 blocks, 21.6 GB
 of factors, 512 rollouts (573,621 tokens) per pass; no eigenvalue is clamped (mean λ ≈ 1e-3 per
@@ -596,7 +610,7 @@ Counterfactual at k = 30, components only, same protocol (jobs 3848521, 3848544)
 
 The two rankings select different samples (about 45% of each set differs) and move F by the same
 amount, within 2% (random-draw SD 0.009). On this test the curvature term neither helps nor hurts.
-All-weights version queued (3848522, needs an 80 GB GPU). Fixed since: `target_value` indexed
+The all-weights version (3848522, on an 80 GB GPU) is in the results below. Fixed since: `target_value` indexed
 the last hidden state on the lm_head's device, which failed when a model is split over GPUs with
 the two on different devices (the committed version moves the hidden states to the lm_head's device).
 
@@ -620,8 +634,9 @@ sign agreement 0.81 / 0.82, top-384 overlap 233 / 244, bottom 240 / 230 (38 by c
 pred_code_i in the summed score: 0.73 → 0.65 (k = 80), 0.60 → 0.54 (k = 120) under EK-FAC.
 
 Reading: the curvature term changes which samples rank highest (35–50% of each set) but not how much
-the selected sets move F: EK-FAC is within ±6% of the identity score in every comparison, slightly
-better at 7B (+2–7% in 7 of 8 cells), slightly worse at 3B with all weights. The findings (gate,
+the selected sets move F: EK-FAC is within 10% of the identity score in every comparison (within
+±6% in 14 of 16), slightly better at 7B (+2–7% in 7 of 8 cells), slightly worse at 3B with all
+weights (−10% to +1%). The findings (gate,
 abduction share) do not depend on the curvature approximation.
 
 Run state: preempted a second time at 22:24 on Nov 21 during step 161 (kept checkpoints up to 150;
@@ -693,24 +708,26 @@ per-step scores in `attribution/azr_coder7b_logged_math7b/` (on /scratch only, n
   size is not tracked (Pearson 0.53, p = 0.22; Spearman 0.64, p = 0.12). Steps 131–140 have the
   largest summed score of the run (389k, ΔF +0.094), while steps 141–150 and 151–160 (ΔF +0.077 and
   +0.075) sum to 50k and 48k.
-- Share of the net summed score by task. 95% bootstrap CIs (2,000 resamples) over steps, then over
-  whole 10-step intervals (the steps of an interval share one checkpoint). Steps 1–70 get no column
-  of their own (they are in the steps 1–200 column): their net sum is near zero (32k, 95% CI
-  [−124k, +189k], against about 1M in each later window), so per-task shares there are meaningless.
+- Share of the net summed score by task. 95% bootstrap CIs (20,000 resamples) over steps, then over
+  whole 10-step intervals (the steps of an interval share one checkpoint; there are only 6 and 7
+  intervals in the two windows and 20 in steps 1–200, so the interval CIs are rough). Steps 1–70 get
+  no column of their own (they are in the steps 1–200 column): their net sum is near zero (32k, 95% CI
+  [−127k, +193k], against about 1M in each later window), so per-task shares there are meaningless.
 
   | task | steps 71–130 | steps 131–200 | steps 1–200 |
   |---|---|---|---|
-  | pred_code_i (solver, abduction) | 0.71 [0.57, 0.91] / [0.62, 0.83] | 0.50 [0.36, 0.68] / [0.34, 0.64] | 0.62 [0.51, 0.75] / [0.50, 0.76] |
-  | pred_code_o (solver, deduction) | 0.19 [0.06, 0.33] / [0.04, 0.35] | 0.28 [0.15, 0.44] / [0.20, 0.46] | 0.24 [0.14, 0.34] / [0.13, 0.36] |
-  | pred_code_f (solver, induction) | 0.03 [−0.14, 0.15] / [−0.09, 0.12] | 0.15 [0.01, 0.28] / [−0.04, 0.34] | 0.09 [−0.01, 0.19] / [−0.02, 0.20] |
-  | gen_code_i (proposer) | 0.04 [−0.07, 0.14] / [−0.06, 0.17] | 0.08 [−0.04, 0.18] / [−0.01, 0.19] | 0.03 [−0.06, 0.10] / [−0.06, 0.10] |
-  | gen_code_o (proposer) | −0.01 [−0.14, 0.09] / [−0.14, 0.06] | 0.01 [−0.09, 0.09] / [−0.11, 0.09] | −0.02 [−0.10, 0.05] / [−0.12, 0.04] |
-  | gen_code_f (proposer) | 0.05 [−0.07, 0.17] / [−0.07, 0.20] | −0.03 [−0.16, 0.09] / [−0.21, 0.08] | 0.05 [−0.04, 0.14] / [−0.05, 0.16] |
+  | pred_code_i (solver, abduction) | 0.71 [0.57, 0.92] / [0.63, 0.83] | 0.50 [0.36, 0.68] / [0.34, 0.65] | 0.62 [0.51, 0.76] / [0.51, 0.76] |
+  | pred_code_o (solver, deduction) | 0.19 [0.06, 0.33] / [0.03, 0.35] | 0.28 [0.15, 0.43] / [0.21, 0.46] | 0.24 [0.14, 0.34] / [0.13, 0.36] |
+  | pred_code_f (solver, induction) | 0.03 [−0.13, 0.15] / [−0.08, 0.12] | 0.15 [0.01, 0.27] / [−0.03, 0.34] | 0.09 [−0.02, 0.18] / [−0.02, 0.21] |
+  | gen_code_i (proposer) | 0.04 [−0.07, 0.14] / [−0.06, 0.17] | 0.08 [−0.04, 0.19] / [−0.01, 0.19] | 0.03 [−0.06, 0.10] / [−0.07, 0.10] |
+  | gen_code_o (proposer) | −0.01 [−0.14, 0.09] / [−0.13, 0.06] | 0.01 [−0.09, 0.10] / [−0.12, 0.10] | −0.02 [−0.11, 0.05] / [−0.13, 0.04] |
+  | gen_code_f (proposer) | 0.05 [−0.08, 0.18] / [−0.08, 0.20] | −0.03 [−0.16, 0.09] / [−0.23, 0.08] | 0.05 [−0.04, 0.14] / [−0.05, 0.17] |
 
   The point estimates move from abduction toward deduction and induction in steps 131–200, but the
-  changes between the two windows are at the edge of the bootstrap noise or inside it (131–200 minus
-  71–130: pred_code_i −0.21 [−0.44, −0.003], pred_code_o +0.09 [−0.09, +0.29], pred_code_f +0.13
-  [−0.06, +0.33]). Abduction keeps the largest share and leads in 4 of the 7 late intervals; the other
+  changes between the two windows are marginal for abduction and inside the noise for the others
+  (131–200 minus 71–130, step / interval bootstrap: pred_code_i −0.21 [−0.46, +0.02] / [−0.40, −0.04],
+  pred_code_o +0.09 [−0.10, +0.29] / [−0.09, +0.32], pred_code_f +0.12 [−0.06, +0.33] / [−0.08, +0.34];
+  `analysis/attribution_azr_coder7b_logged_math7b_window_diffs.csv`). Abduction keeps the largest share and leads in 4 of the 7 late intervals; the other
   3 leads are narrow (deduction by 7k over gen_code_i in steps 151–160 and by 4k over abduction in
   191–200; gen_code_i by 1k over gen_code_o in 161–170). In steps 161–170, the late interval with the
   smallest ΔF (+0.027) and the smallest summed score (+40k), abduction's net score is negative (−17k).
@@ -727,20 +744,27 @@ tokens of positive-advantage samples only; `analysis/content_azr_coder7b_logged.
 5% by normalized score of the 76,672 samples with a non-zero score (the 128 zero-advantage samples
 score 0 and are dropped): 3,833 per side, of which the 2,591 top and 2,061 bottom samples with
 positive advantage are counted.
+- Length offset first: counted bottom-scored responses are shorter than top-scored ones (232 vs 311
+  tokens pooled, 210 vs 280 in steps 1–130, 296 vs 385 in steps 131–200). The log-odds compares each
+  token's share of all tokens, so any token used about equally often per response comes out
+  bottom-enriched: the answer/think tags and "<|endoftext|>" (exactly 1 or 2 per response in both
+  groups; z −9 to −14 pooled) and " we" (1.64 vs 1.65 per response, z −13). Bottom-side z values are
+  inflated and top-side ones deflated by the same offset, so per-response rates are the safer read.
 - Steps 1–200 pooled: the ranking resembles the steps 1–130 one, partly by construction (the pooled
   sets contain every sample of the steps 1–130 analysis, 65% of each side). Top-scored samples quote
-  code inline far more often (" &#96;" z 42, "&#96;" 31, "&#96;.\n" 21, " &#96;[" 17) and use more
-  list, bold and LaTeX markup (" -" 20, " **" 20, " \\(" 12). Bottom-scored samples write code without
-  backticks (" [" −15, " f" −14, the counterparts of the top's " &#96;[" and "f") and narrate more
-  (" code" −14, " I" −13, " can" −13, " snippet" −12).
-- Steps 131–200 alone (1,344 per side): markup and LaTeX lead the top list (double space 18, " **" 17,
-  " -" 15, " \\(" 11), ahead of inline code (" &#96;" 13). " code", " snippet" and " I" are no longer
-  among the most bottom-enriched tokens, which are now " we" −8, " string" −7, " can" −7 and the answer
-  tags. The late phase adds a formatting contrast to the earlier inline-code contrast.
-- Length confound: rewarded bottom-scored responses are shorter (232 vs 311 tokens on average), so
-  tokens with a fixed count per response, such as the answer/think tags and "<|endoftext|>" (z −10 to
-  −14 in the pooled run), come out bottom-enriched without any difference in content. Read the
-  token z values as descriptive.
+  code inline far more often (" &#96;" z 42, "&#96;" 31, "&#96;.\n" 21, " &#96;[" 17; 6.4 vs 2.5 " &#96;"
+  per response) and use more list, bold and LaTeX markup (" -" 20, " **" 20, " \\(" 12). Bottom-scored
+  samples write code without backticks (" [" −15, " f" −14, the counterparts of the top's " &#96;[" and
+  "f") and narrate more (" code" −14, " I" −13, " can" −13, " snippet" −12); per response they use these
+  tokens 1.2–1.3 times as often and " I" twice as often, so about half of each z is the length offset.
+- Steps 131–200 alone (1,344 per side; 1,005 top and 631 bottom counted): markup leads the top list
+  (double space 18, " **" 17, " -" 15), ahead of inline code (" &#96;" 13; 9.1 vs 5.5 per response) and
+  LaTeX (" \\(" 11). Against steps 1–130 the inline-code contrast weakens (" &#96;" z 38 → 13), the list
+  and bold formatting already enriched there (double space 14, " -" 12, " **" 8) moves to the top, and
+  LaTeX joins it (z 3 → 11). On the bottom side, " code", " snippet" and " I" are no longer enriched
+  (z −1.5, −1.5, −2.6; per response 0.47 vs 0.41, 0.41 vs 0.36, 0.05 vs 0.06), and the tokens that now
+  lead it (" we" −8, " string" −7, the answer tags) occur as often per response in both groups
+  (" we" 1.97 vs 2.03, " string" 2.15 vs 2.14), so they reflect the length offset, not content.
 
 **Late-phase counterfactuals.** The last tested checkpoint was k = 120, but 69% of the rise in F,
 and the weaker score tracking, come after step 130. Same protocol at k = 150 (steps 151–160: summed
@@ -772,14 +796,21 @@ checkpoints repeated for comparison):
 - The gate (top > every random draw > bottom) passes at k = 150 and 180, for pooled F and for each
   benchmark's tokens, as at the six earlier checkpoints; |Δθ| is 0.10–0.12 in every condition. The
   top-scored samples move F by +0.303 at k = 150 although steps 151–160 had a small summed score
-  (48k for ΔF +0.075): the weak tracking of interval sums in the late phase is a property of the sums,
-  a net of large opposing terms, not of the per-sample ranking.
+  (48k for ΔF +0.075), so the per-sample ranking still works where interval sums track ΔF poorly.
+  Random draws from those steps also move F little (mean +0.015, as at k = 50), and over steps
+  131–200 the summed scores follow the 16 components' own first-order weight-change prediction
+  (Spearman 0.93, Pearson 0.77) better than the measured ΔF (0.64, 0.53); for steps 151–160 that
+  prediction is 0.025 of the +0.075. So the weak tracking more likely reflects the part of ΔF that
+  the components' first-order change does not carry (other weights, non-linearity, the run's own
+  optimizer state) than an artifact of summing scores.
 - The reward-only control is aligned with F in the late phase: the highest-advantage samples beat
   every random draw at k = 150 (+0.102) and 180 (+0.125), and the lowest-advantage samples fall below
   every random draw (−0.093, −0.123). Over all eight checkpoints the highest-advantage condition is
   above the random range at k = 70, 80, 120 (barely), 150 and 180 and inside it at 20, 50 and 100,
-  while the lowest-advantage condition is below the random range at every checkpoint from k = 50 on.
-  So the earlier reading "no detectable effect at k = 20, 50 and 100" holds for the highest-advantage
-  condition only. Even at k = 180 the reward-only effect is about half the top-scored one (+0.125 vs
-  +0.265).
+  while the lowest-advantage condition is below the random range at every checkpoint from k = 50 on
+  (at k = 50 and 100 only by 1.7 and 2.5 random SDs). So the earlier reading "no detectable effect at
+  k = 20, 50 and 100" holds for both conditions at k = 20 and for the highest-advantage condition at
+  50 and 100. At k = 180 the reward-only effect is about half the top-scored one in raw ΔF (+0.125 vs
+  +0.265) and about a third of it beyond the random mean (+0.083 vs +0.223); the raw ratio is highest
+  at k = 70 (0.55).
 - Task types (seeds 0, 1, 2) at k = 150 and 180: running (same jobs).

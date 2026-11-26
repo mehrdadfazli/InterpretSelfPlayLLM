@@ -9,7 +9,8 @@ Writes to outputs/stage2/analysis/:
   attribution_<run>_windows.csv        per window and task: net summed score, share of the window's
                                         net, 95% bootstrap CIs over steps and over whole 10-step
                                         intervals (the steps of one interval share a checkpoint)
-  attribution_<run>_window_diffs.csv   share differences between consecutive windows, with CIs
+  attribution_<run>_window_diffs.csv   share differences between consecutive windows, with CIs from
+                                        both bootstraps (the interval one rests on few units: rough)
   attribution_<run>_interval_tasks.csv per 10-step interval: net score per task, leader and its
                                         margin over the runner-up, P(score > 0) for rewarded and
                                         penalized rollouts, their summed scores, measured dF
@@ -54,7 +55,7 @@ def main() -> None:
     ap.add_argument("--windows", nargs="+", default=["1-70", "71-130", "131-200", "1-200"],
                     help="step windows FIRST-LAST (inclusive)")
     ap.add_argument("--interval", type=int, default=10, help="steps per checkpoint interval")
-    ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--n-boot", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
 
@@ -67,18 +68,18 @@ def main() -> None:
     per_iv = s.groupby(["interval", "data_source"]).score.sum().unstack(fill_value=0.0).reindex(columns=TASKS, fill_value=0.0)
     rng = np.random.default_rng(a.seed)
 
-    rows, boots = [], {}
+    rows, boots, iboots = [], {}, {}
     for w in a.windows:
         lo, hi = map(int, w.split("-"))
         ps = per_step.loc[lo:hi]
         pi = per_iv.loc[(per_iv.index + 1 >= lo) & (per_iv.index + a.interval <= hi)]
         sh, bs, bi = shares(ps), boot(ps, a.n_boot, rng), boot(pi, a.n_boot, rng)
-        boots[w] = bs
+        boots[w], iboots[w] = bs, bi
         ws = s[(s.step >= lo) & (s.step <= hi)]
         tot = ps.values.sum(axis=1)
         tot_ci = np.percentile([tot[rng.integers(0, len(tot), len(tot))].sum() for _ in range(a.n_boot)], [2.5, 97.5])
         for j, t in enumerate(TASKS):
-            rows.append({"window": w, "task": t, "n_steps": len(ps), "net": ps[t].sum(), "share": sh[t],
+            rows.append({"window": w, "task": t, "n_steps": len(ps), "n_intervals": len(pi), "net": ps[t].sum(), "share": sh[t],
                          "share_lo_step": np.percentile(bs[:, j], 2.5), "share_hi_step": np.percentile(bs[:, j], 97.5),
                          "share_lo_interval": np.percentile(bi[:, j], 2.5), "share_hi_interval": np.percentile(bi[:, j], 97.5),
                          "window_net": ps.values.sum(), "window_net_lo": tot_ci[0], "window_net_hi": tot_ci[1],
@@ -89,12 +90,14 @@ def main() -> None:
 
     diffs = []
     for w1, w2 in zip(a.windows[:-1], a.windows[1:]):
-        d = boots[w2] - boots[w1]
+        d, di = boots[w2] - boots[w1], iboots[w2] - iboots[w1]  # independent resamples of the two windows
         for j, t in enumerate(TASKS):
             diffs.append({"from": w1, "to": w2, "task": t,
                           "diff": win[(win.window == w2) & (win.task == t)].share.item()
                           - win[(win.window == w1) & (win.task == t)].share.item(),
-                          "diff_lo": np.percentile(d[:, j], 2.5), "diff_hi": np.percentile(d[:, j], 97.5)})
+                          "diff_lo_step": np.percentile(d[:, j], 2.5), "diff_hi_step": np.percentile(d[:, j], 97.5),
+                          "p_diff_ge0_step": float((d[:, j] >= 0).mean()),
+                          "diff_lo_interval": np.percentile(di[:, j], 2.5), "diff_hi_interval": np.percentile(di[:, j], 97.5)})
     pd.DataFrame(diffs).to_csv(out_dir / f"attribution_{name}_window_diffs.csv", index=False)
 
     iv = per_iv.copy()
