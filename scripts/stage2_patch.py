@@ -15,6 +15,8 @@ Scopes (which problems and which positions are read):
 Modes:
   sets   named component sets, one batch row each. --sets sanity (built in): none, all components,
          all heads, all MLPs, and the 28 single-layer blocks. Or --sets FILE.json {name: [components]}.
+         Or --sets FILE.npz: neuron sets from stage2_neuron_sets.py (MLP hidden units, optionally with
+         components), described by FILE.manifest.json.
   sweep  every single component (28 x 28 heads + 28 MLPs = 812), --batch rows per forward pass.
 
 Output: one parquet per problem in outputs/stage2/<target>_from_<source>/<scope>/<mode-name>/ with
@@ -34,31 +36,11 @@ from pathlib import Path
 
 import pandas as pd
 import torch
-from transformers import AutoModelForCausalLM
 
-from stage1.config import STAGE1_OUTPUT
 from stage1.step3 import DIVERGENCE_PATH, file_key, load_traces, resolve_model
-from stage2.patching import Component, all_components, cache_source, model_dims, run_patched
-
-STAGE2_OUTPUT = STAGE1_OUTPUT.parent / "stage2"
-
-
-def load_model(name: str):
-    model = AutoModelForCausalLM.from_pretrained(
-        resolve_model(name), torch_dtype=torch.bfloat16, device_map="cuda", attn_implementation="sdpa")
-    model.eval()
-    for p in model.parameters():
-        p.requires_grad_(False)
-    return model
-
-
-def scope_rows(scope: str, div_path: Path = DIVERGENCE_PATH) -> pd.DataFrame:
-    div = pd.read_parquet(div_path, columns=["problem_id", "t", "y_t", "base_token", "decisive"])
-    if scope == "decisive":
-        last = div[div.decisive].groupby("problem_id").t.max()
-        div = div[div.problem_id.isin(last.index)]
-        div = div[div.t <= div.problem_id.map(last)]
-    return div.sort_values(["problem_id", "t"]).reset_index(drop=True)
+from stage2.neurons import load_neuron_sets, set_summary
+from stage2.patching import Component, PatchSet, all_components, cache_source, model_dims, run_patched
+from stage2.runio import DEVICE, STAGE2_OUTPUT, device_name, load_model, scope_rows
 
 
 def sanity_sets(n_layers: int, n_heads: int) -> dict[str, frozenset]:
@@ -117,18 +99,19 @@ def main() -> None:
         named = [(c.name, frozenset({c})) for c in all_components(n_layers, n_heads)]
     elif args.sets == "sanity":
         named = list(sanity_sets(n_layers, n_heads).items())
+    elif args.sets.endswith(".npz"):
+        named = load_neuron_sets(args.sets, target.config.intermediate_size, device=DEVICE)
     else:
         spec = json.loads(Path(args.sets).read_text())
         named = [(name, frozenset(Component.parse(c) for c in comps)) for name, comps in spec.items()]
-    (out_dir / "patch_sets.json").write_text(json.dumps(
-        {name: sorted(c.name for c in s) if len(s) <= 64 else f"<{len(s)} components>" for name, s in named},
-        indent=1) + "\n")
+    (out_dir / "patch_sets.json").write_text(json.dumps({name: set_summary(s) for name, s in named}, indent=1) + "\n")
+    neuron_layers = sorted({l for _, s in named if isinstance(s, PatchSet) for l in s.neurons})
 
     meta = {"div": args.div, "traces": args.traces or "stage1", "target": args.target, "source": args.source, "scope": args.scope, "mode": args.mode,
             "sets": args.sets, "batch": args.batch, "n_patch_sets": len(named),
             "target_path": resolve_model(args.target), "source_path": resolve_model(args.source),
             "dtype": "bfloat16", "lm_head_dtype": "float32", "attn_implementation": "sdpa",
-            "torch": torch.__version__, "gpu": torch.cuda.get_device_name(0)}
+            "torch": torch.__version__, "gpu": device_name()}
     (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
 
     for pid in pending:
@@ -136,13 +119,13 @@ def main() -> None:
         trace, sub = traces[pid], rows[rows.problem_id == pid]
         prompt, output = trace["prompt_token_ids"], trace["output_token_ids"]
         t_max = int(sub.t.max())
-        ids = torch.tensor([prompt + output[:t_max]], device="cuda")
-        pos = torch.tensor((len(prompt) + sub.t.values - 1).tolist(), device="cuda")
-        y = torch.tensor(sub.y_t.values.tolist(), device="cuda")
+        ids = torch.tensor([prompt + output[:t_max]], device=DEVICE)
+        pos = torch.tensor((len(prompt) + sub.t.values - 1).tolist(), device=DEVICE)
+        y = torch.tensor(sub.y_t.values.tolist(), device=DEVICE)
         assert all(output[t] == yt for t, yt in zip(sub.t.values, sub.y_t.values))
-        alt = torch.tensor(sub.base_token.values.tolist(), device="cuda")
+        alt = torch.tensor(sub.base_token.values.tolist(), device=DEVICE)
 
-        cache = cache_source(source, ids)
+        cache = cache_source(source, ids, neuron_layers)
         results = []
 
         def record(name, out, i):

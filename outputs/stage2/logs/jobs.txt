@@ -46,3 +46,5 @@ cf 3B k=30 ekfac set, after device fix: 3848544
 7B EK-FAC chain after pilot 3847708: k80: ekfac 3848557 cf 3848558; k120: ekfac 3848559 cf 3848560;
 2026-11-25 late-phase counterfactuals (gpuq dgx001, 4x A100-40GB each; standard conditions, then task types seeds 0/1/2; scripts submit_s2_cf7b_k{150,180}_late.sh): k150 3920074, k180 3920075
 2026-11-26 content windows (steps 1-130 restore, 131-200 late-only; tag _steps<a>-<b>): 3920732 3920733
+2026-11-26 neuron-level localization (STAGE=neurons: AtP scores math + CRUXEval, neuron sets, patch fwd / rev / code, analysis; twins share a flock): 3922016 (gpuq, gpu; ran), 3922015 (contrib-gpuq, cs_dept; cancelled once 3922016 started)
+2026-11-26 neuron level, AceCoder as source (STAGE=neurons_ace: AtP acecoder -> base on math tokens; AZR's neuron sets patched from AceCoder): 3922230 (gpuq, gpu)

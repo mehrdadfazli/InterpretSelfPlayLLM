@@ -28,6 +28,10 @@
 #   localize     sanity sets + sweep, then stage2_analyze.py and stage2_make_sets.py (top-k sets):
 #                TARGET SOURCE DIV TRACES TAG CHECK_COLS (e.g. m_base,m_azr) [SCOPE=decisive] [TOKENS=decisive]
 #   attribution  python scripts/stage2_attribution.py $EXTRA
+#   neurons      neuron-level localization, AZR -> base: AtP scores (math + CRUXEval tokens), neuron sets,
+#                patch runs (math sufficiency, math necessity, CRUXEval sufficiency), analysis
+#   neurons_ace  AceCoder as source at the neuron level (after `neurons` made the sets): AtP scores
+#                acecoder -> base on math tokens, and AZR's neuron sets patched from AceCoder into base
 set -euo pipefail
 : "${STAGE:?}"
 cd "$SLURM_SUBMIT_DIR"
@@ -74,5 +78,17 @@ case "$STAGE" in
                 --div "$DIV" --check-cols "${CHECK_COLS:?}" --main-tokens "$TK"
               python scripts/stage2_make_sets.py --target "$TARGET" --source "$L" --tag "$TAG" --scope "$SC" --tokens "$TK" ;;
   attribution) python scripts/stage2_attribution.py ${EXTRA:?} ;;
+  neurons)    C="--div outputs/stage2/code/code_divergence.parquet --traces outputs/stage2/code/code_traces.jsonl --tag _code"
+              N=outputs/stage2/neurons/base_from_azr/decisive/sets/neuron_sets.npz
+              python scripts/stage2_neuron_scores.py --source azr
+              python scripts/stage2_neuron_scores.py --source azr $C
+              python scripts/stage2_neuron_sets.py --code-tag _code
+              python scripts/stage2_patch.py --source azr --mode sets --sets $N
+              python scripts/stage2_patch.py --target azr --source base --mode sets --sets $N
+              python scripts/stage2_patch.py --source azr --mode sets --sets $N $C
+              python scripts/stage2_neuron_analyze.py --code-tag _code ;;
+  neurons_ace) N=outputs/stage2/neurons/base_from_azr/decisive/sets/neuron_sets.npz
+              python scripts/stage2_neuron_scores.py --source acecoder
+              python scripts/stage2_patch.py --source acecoder --mode sets --sets $N ;;
   *) echo "unknown STAGE=$STAGE"; exit 2 ;;
 esac

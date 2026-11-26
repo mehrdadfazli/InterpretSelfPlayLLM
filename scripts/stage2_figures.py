@@ -4,10 +4,15 @@
   fig_topk.pdf   top-k recovery vs random controls, AZR -> base (sufficiency) and base -> AZR (necessity)
   fig_maps.pdf   per-component recovery on the 7B math decisive tokens vs (a) CRUXEval decisive tokens,
                  (b) inconsequential math candidates (both continuation branches correct)
+  fig_neurons.pdf  recovery vs parameters patched: top-k MLP neurons (held-out problems) vs top-k components
+                 vs random neurons of the same layers (once stage2_neuron_analyze.py has run)
 
 Palette: categorical slots 1-3 of the reference palette (blue, orange, aqua), validated all-pairs in
 light mode; every series is direct-labelled (aqua is below 3:1 contrast on the surface).
 """
+
+import json
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -168,6 +173,73 @@ def fig_counterfactual(name: str = "azr_coder3b_logged") -> None:
     plt.close(fig)
 
 
+def component_params(names: list[str], d_model: int = 3584, d_mlp: int = 18944, head_dim: int = 128) -> int:
+    """Parameters of a component set: an MLP's three matrices, a head's q_proj rows + bias and o_proj columns."""
+    return sum(3 * d_model * d_mlp if n.endswith(".MLP") else 2 * d_model * head_dim + head_dim for n in names)
+
+
+YMIN = -0.3
+
+
+def fig_neurons(curves_csv=None, sets_json=None, topk_csvs=None, name="fig_neurons") -> None:
+    """Recovery against parameters patched: top-k neurons (ranked on the other half of the problems)
+    vs top-k components vs random neurons from the same layers; sufficiency and necessity panels."""
+    curves = pd.read_csv(curves_csv or ROOT / "analysis" / "neurons_base_from_azr_decisive_curves.csv")
+    comp_sets = json.loads(Path(sets_json or ROOT / "sets" / "base_from_azr_decisive_decisive_topk_controls.json").read_text())
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6), sharey=True)
+    rand_min = {}
+    panels = ((axes[0], "fwd", "base_from_azr", "Sufficiency: AZR's units copied into base"),
+              (axes[1], "rev", "azr_from_base", "Necessity: base's units copied into AZR"))
+    for ax, run, pair, title in panels:
+        c = curves[(curves.run == run) & (curves.metric == "margin") & (curves.tokens == "decisive") & (curves.family == "md")]
+        c = c.sort_values("k")
+        if len(c):
+            ax.fill_between(c.n_params, c.rand_q025, c.rand_q975, color=AQUA, alpha=0.12, linewidth=0)
+            ax.plot(c.n_params, c.rand_mean, color=AQUA, lw=1.5, marker="o", ms=4, mec="white", mew=0.8,
+                    label="random neurons, same layers")
+            ax.fill_between(c.n_params, c.held_out_lo, c.held_out_hi, color=BLUE, alpha=0.12, linewidth=0)
+            ax.plot(c.n_params, c.held_out, color=BLUE, lw=1.5, marker="o", ms=4.5, mec="white", mew=0.8,
+                    label="top-k neurons (held-out problems)")
+            i = int(np.argmin(np.abs(np.log(c.k.to_numpy() / 4096))))
+            ax.annotate(f"{int(c.k.iloc[i]):,} neurons: {c.held_out.iloc[i]:.2f}", (c.n_params.iloc[i], c.held_out.iloc[i]),
+                        xytext=(-10, 14), textcoords="offset points", ha="right", va="bottom", fontsize=6.5, color=INK,
+                        arrowprops=dict(arrowstyle="-", color=INK2, lw=0.5, shrinkA=1, shrinkB=3))
+            rand_min[run] = (c.rand_mean.min(), int(c.k.max()))
+        csv = Path((topk_csvs or {}).get(run) or ROOT / "analysis" / f"{pair}_decisive_topk.csv")
+        if csv.exists():
+            t = pd.read_csv(csv)
+            t = t[(t.metric == "margin") & (t.tokens == "decisive")].groupby("k").top_recovery.first().sort_index()
+            x = [component_params(comp_sets[f"top{k}"]) for k in t.index if f"top{k}" in comp_sets]
+            y = [t[k] for k in t.index if f"top{k}" in comp_sets]
+            ax.plot(x, y, color=ORANGE, lw=1.5, marker="o", ms=4.5, mec="white", mew=0.8, label="top-k components")
+            if 16 in t.index and "top16" in comp_sets:
+                ax.annotate(f"16 components: {t[16]:.2f}", (component_params(comp_sets["top16"]), t[16]), xytext=(8, -14),
+                            textcoords="offset points", ha="left", va="center", fontsize=6.5, color=INK,
+                            arrowprops=dict(arrowstyle="-", color=INK2, lw=0.5, shrinkA=1, shrinkB=3))
+        ax.set_xscale("log")
+        ax.set_xlim(1e5, 6e10)
+        ax.set_ylim(YMIN, 1.3)
+        ax.axhline(0, color=INK2, lw=0.6)
+        ax.axhline(1, color=GRID, lw=0.8)
+        ax.set_xlabel("parameters patched (log scale)")
+        ax.set_title(title, loc="left")
+    axes[0].set_ylabel("share of all-component effect")
+    handles, labels = axes[0].get_legend_handles_labels()
+    order = [labels.index(x) for x in ("top-k neurons (held-out problems)", "top-k components",
+                                       "random neurons, same layers") if x in labels]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="lower center", ncol=3, frameon=False,
+               fontsize=6.5, handlelength=1.6, bbox_to_anchor=(0.5, 0.98))
+    low = "; ".join(f"{v[0]:.1f} at {v[1]:,} neurons ({'sufficiency' if r == 'fwd' else 'necessity'})"
+                    for r, v in rand_min.items() if v[0] < YMIN)
+    fig.text(0.01, -0.09, "126 decisive tokens, 95 problems. Neurons ranked by attribution patching on one half of the "
+             "problems, measured on the other half (and vice versa);\nbands: 95% bootstrap CI over problems (blue), "
+             "2.5–97.5% of random draws with the same number of neurons per layer (aqua)."
+             + (f"\nRandom draws leave the plot below {YMIN}: {low}." if low else ""), fontsize=6, color=INK2)
+    fig.tight_layout()
+    save(fig, name)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     import sys
     if "--png" in sys.argv:
@@ -176,3 +248,6 @@ if __name__ == "__main__":
     fig_maps()
     fig_counterfactual()
     print(f"wrote {PAPER}/fig_topk.pdf, fig_maps.pdf")
+    if (ROOT / "analysis" / "neurons_base_from_azr_decisive_curves.csv").exists():
+        fig_neurons()
+        print(f"wrote {PAPER}/fig_neurons.pdf")
