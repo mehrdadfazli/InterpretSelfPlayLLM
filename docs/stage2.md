@@ -119,7 +119,11 @@ of the 6.53B non-embedding weights (41%; one MLP has 204M parameters, 222 times 
 a depth band (peak at L18–19) with three sparse heads, not a sparse circuit. The k = 16 control is
 degenerate: disjoint sets can only take MLPs from the 15 left over (L0–L11, L15, L26, L27), so all
 100 `randband` sets hold the same 13 MLPs and 94 of 100 `randkind` sets contain L27.MLP (single-component
-recovery −0.63). The informative control is k = 4 (top 0.63 vs randband 0.54 [0.46, 0.57]).
+recovery −0.63). The ±2-layer control is degenerate at k = 8 too (3 distinct MLP subsets in 100 draws,
+51 of them with L27.MLP, because the band widens) and coarse below it (4, 6 and 14 distinct MLP subsets
+at k = 1, 2 and 4), so its p = 0.01 overstates the resolution; the any-layer `randkind` control has 27,
+89, 99 and 100 distinct MLP subsets at k = 1, 2, 4 and 8. The most informative comparison is k = 4 (top
+0.63 vs randband 0.54 [0.46, 0.57]).
 
 **AZR-specific or shared with code RL (AceCoder → base).** AceCoder's all-component patch moves the
 base's margin at AZR's token by 0.34 on average versus 1.35 for AZR (AZR's token becomes argmax at
