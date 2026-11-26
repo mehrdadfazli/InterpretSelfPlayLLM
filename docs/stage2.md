@@ -43,6 +43,7 @@ more stable when the runner-up token changes under patching.
 | 2b | Single-component sweep, 812 components, AZR → base; repeat with AceCoder as source (`--mode sweep`) | done |
 | 2c | Top-k sets vs 100 kind-matched random sets per k, any layer and within ±2 layers (`stage2_make_sets.py`, then `--mode sets`; `stage2_topk_analyze.py`) | done |
 | 2d | Reverse patching base → AZR at the same sets (`--target azr --source base`) | done |
+| 2e | Neuron level: single MLP neurons ranked by attribution patching, patched on held-out problem halves, both directions, math and CRUXEval tokens, AceCoder as a control ([stage2_neurons.md](stage2_neurons.md)) | done |
 | 3 | Code reuse: the same localization on divergence tokens from AZR's own task types (CRUXEval output and input prediction ≈ deduction / abduction; `stage2_code_sample.py`, `stage2_code_divergence.py`); overlap of the two component rankings vs a permutation null | done |
 | 4 | Dynamics: F, the selected components' patching effect, and math accuracy at each kept checkpoint of the re-run (`stage2_dynamics.py`) | done: 7B re-run, steps 1–200, 20 kept checkpoints |
 | 5 | Attribution: MDA's score (Chen, Luo, Pan, arXiv 2601.21996) with Ĥ = I and the policy-gradient loss L_i = −Σ_t A_t log π(y_t) of logged rollout i in place of the LM loss, i.e. ⟨∇F(θ_k), −∇L_i(θ_k)⟩ with F the mean logit difference at the probe tokens, restricted to the selected components' parameters (MLP weights; q_proj rows and bias and o_proj columns of the heads), at the latest kept checkpoint θ_k before the sample's step; validated by short retraining from θ_k on top- vs random- vs bottom-scored logged samples (`stage2_attribution.py`, `stage2_counterfactual.py`); EK-FAC (MDA's curvature) as an ablation (`stage2_ekfac.py`) | done for the 3B control and 7B steps 1–200. Counterfactual gate (top > every random draw > bottom) passed at k = 20, 50, 70, 80, 100, 120 (7B, 16 components trained) and k = 30, 50 (3B, all weights; also components only); k = 150, 180: gate passed. Task-type counterfactuals at k = 50, 70, 80, 120, 150 and 180: a batch's mean score orders its ΔF within each checkpoint (Spearman +0.78 to +0.97); abduction's excess over a random batch, clear at k = 70–120, is gone at k = 150 and not detectable at 180. EK-FAC ranking: counterfactual effect within 10% of the identity ranking's (14 of 16 cells within ±6%; 3B k = 30; 7B k = 80, 120) |
@@ -123,7 +124,17 @@ recovery −0.63). The ±2-layer control is degenerate at k = 8 too (3 distinct 
 51 of them with L27.MLP, because the band widens) and coarse below it (4, 6 and 14 distinct MLP subsets
 at k = 1, 2 and 4), so its p = 0.01 overstates the resolution; the any-layer `randkind` control has 27,
 89, 99 and 100 distinct MLP subsets at k = 1, 2, 4 and 8. The most informative comparison is k = 4 (top
-0.63 vs randband 0.54 [0.46, 0.57]).
+0.63 vs randband 0.54 [0.46, 0.57]). `stage2.analysis.control_diagnostics` now computes these counts:
+the controls tables carry them as columns, `stage2_make_sets.py` warns about forced draws, and
+`paper/fig_topk.pdf` draws only the usable bands. Selection bias is small: ranking the components on
+each half of the problems gives top-16 sets that share 15 of 16 members with this one.
+
+Neuron level (2026-11-26, [stage2_neurons.md](stage2_neurons.md)): a sparse and reproducible set of
+MLP neurons carries the effect, most of them in layers 15–19 but also some in L27 and below L12. Ranked on one half of the problems and patched on
+the other, 16 neurons (0.17M parameters) give 0.38 and 4,096 neurons (44M) give 0.88, matching the 16
+components (2.65B, 0.90); replacing 2,048 of them in AZR by the base's removes 0.99. Random neurons from
+the same layers give about 0. The same neurons carry the shift at non-decisive and CRUXEval tokens,
+and AceCoder moves them at about 30% of AZR's strength.
 
 **AZR-specific or shared with code RL (AceCoder → base).** AceCoder's all-component patch moves the
 base's margin at AZR's token by 0.34 on average versus 1.35 for AZR (AZR's token becomes argmax at
@@ -563,7 +574,9 @@ Differences to state in the paper: (1) no curvature correction; (2) RL objective
 advantages instead of the LM loss; (3) the unit comes from cross-model patching of a behavioural
 difference, not from a known circuit type; (4) our causal test is local (a few updates from a
 checkpoint), MDA's is a full re-training with data removed or repeated; (5) the unit's subspace is
-large: 13 MLPs and 3 heads, about 41% of the non-embedding weights, where MDA's unit is one head.
+large: 13 MLPs and 3 heads, about 41% of the non-embedding weights, where MDA's unit is one head. A
+neuron-level unit of 1,024–4,096 neurons (0.2–0.7% of the weights) now exists (stage2_neurons.md); the
+attribution has not been rerun on it yet.
 Added as an ablation: an
 EK-FAC-preconditioned score on the same subspace at k = 80 and k = 120 (and 3B k = 30), compared to
 the identity version by rank correlation and by the same counterfactual (results in the EK-FAC section).

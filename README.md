@@ -13,7 +13,10 @@ University (GMU).
 - **Stage 1** (behavioral analysis and divergence tokens) is complete.
 - **Stage 2** is in progress. Cross-model activation patching places AZR's margin gain at the
   decisive math tokens in a depth band: the MLPs of layers 12–25 (13 of the 28 MLPs, about 41% of the
-  non-embedding weights) plus 3 attention heads carry 90% of the all-component effect. Largely the
+  non-embedding weights) plus 3 attention heads carry 90% of the all-component effect. At neuron
+  resolution the effect is sparse: on problems not used to rank them, 4,096 MLP neurons (0.7% of the
+  weights, most in layers 15–19) carry 88% of it and 16 neurons carry 38%, against about 0 for random
+  neurons from the same layers ([docs/stage2_neurons.md](docs/stage2_neurons.md)). Largely the
   same components carry AZR's shift on code and on non-decisive tokens too (top-16 overlap 14 of 16 on code tokens, 15–16 of 16 on non-decisive ones). A logged
   200-step re-run of AZR tracks them during self-play. Data attribution (MDA's score with identity
   curvature) ranks the logged self-play samples by how much a gradient step on each, through these
