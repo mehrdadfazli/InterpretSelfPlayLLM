@@ -114,6 +114,13 @@ carry part of the effect at small k (k = 4: top 0.63 vs randband 0.54 [0.46, 0.5
 disjoint control (the top sets contain 21 and 27 of the 28 MLPs). (A first layer-matched control was
 degenerate for MLPs, one per layer, and is not used.)
 
+Caveat (2026-11-26): the top-16 set is every MLP in layers 12–25 except L15, plus three heads: 2.65B
+of the 6.53B non-embedding weights (41%; one MLP has 204M parameters, 222 times a head's slice). It is
+a depth band (peak at L18–19) with three sparse heads, not a sparse circuit. The k = 16 control is
+degenerate: disjoint sets can only take MLPs from the 15 left over (L0–L11, L15, L26, L27), so all
+100 `randband` sets hold the same 13 MLPs and 94 of 100 `randkind` sets contain L27.MLP (single-component
+recovery −0.63). The informative control is k = 4 (top 0.63 vs randband 0.54 [0.46, 0.57]).
+
 **AZR-specific or shared with code RL (AceCoder → base).** AceCoder's all-component patch moves the
 base's margin at AZR's token by 0.34 on average versus 1.35 for AZR (AZR's token becomes argmax at
 24% vs 94%). The component maps are correlated (r = 0.82; MLPs 0.89, heads 0.63): AceCoder changes
@@ -551,7 +558,9 @@ a triple (monitoring metric μ, subspace projection π, probe function f_probe o
 Differences to state in the paper: (1) no curvature correction; (2) RL objective with logged
 advantages instead of the LM loss; (3) the unit comes from cross-model patching of a behavioural
 difference, not from a known circuit type; (4) our causal test is local (a few updates from a
-checkpoint), MDA's is a full re-training with data removed or repeated. Added as an ablation: an
+checkpoint), MDA's is a full re-training with data removed or repeated; (5) the unit's subspace is
+large: 13 MLPs and 3 heads, about 41% of the non-embedding weights, where MDA's unit is one head.
+Added as an ablation: an
 EK-FAC-preconditioned score on the same subspace at k = 80 and k = 120 (and 3B k = 30), compared to
 the identity version by rank correlation and by the same counterfactual (results in the EK-FAC section).
 

@@ -11,10 +11,10 @@ University (GMU).
 ## Status
 
 - **Stage 1** (behavioral analysis and divergence tokens) is complete.
-- **Stage 2** is in progress. Cross-model activation patching localizes AZR's margin gain at the
-  decisive math tokens to 16 components (13 MLPs in layers 12–25 and 3 attention heads; 90% of the
-  all-component effect); largely the same components carry AZR's shift on code and on non-decisive
-  tokens too (top-16 overlap 14 of 16 on code tokens, 15–16 of 16 on non-decisive ones). A logged
+- **Stage 2** is in progress. Cross-model activation patching places AZR's margin gain at the
+  decisive math tokens in a depth band: the MLPs of layers 12–25 (13 of the 28 MLPs, about 41% of the
+  non-embedding weights) plus 3 attention heads carry 90% of the all-component effect. Largely the
+  same components carry AZR's shift on code and on non-decisive tokens too (top-16 overlap 14 of 16 on code tokens, 15–16 of 16 on non-decisive ones). A logged
   200-step re-run of AZR tracks them during self-play. Data attribution (MDA's score with identity
   curvature) ranks the logged self-play samples by how much a gradient step on each, through these
   components' weights, would raise AZR's margin at those tokens; short retraining on the top- vs
