@@ -45,7 +45,7 @@ more stable when the runner-up token changes under patching.
 | 2d | Reverse patching base → AZR at the same sets (`--target azr --source base`) | done |
 | 3 | Code reuse: the same localization on divergence tokens from AZR's own task types (CRUXEval output and input prediction ≈ deduction / abduction; `stage2_code_sample.py`, `stage2_code_divergence.py`); overlap of the two component rankings vs a permutation null | done |
 | 4 | Dynamics: F, the selected components' patching effect, and math accuracy at each kept checkpoint of the re-run (`stage2_dynamics.py`) | done: 7B re-run, steps 1–200, 20 kept checkpoints |
-| 5 | Attribution: MDA's score (Chen, Luo, Pan, arXiv 2601.21996) with Ĥ = I and the policy-gradient loss L_i = −Σ_t A_t log π(y_t) of logged rollout i in place of the LM loss, i.e. ⟨∇F(θ_k), −∇L_i(θ_k)⟩ with F the mean logit difference at the probe tokens, restricted to the selected components' parameters (MLP weights; q_proj rows and bias and o_proj columns of the heads), at the latest kept checkpoint θ_k before the sample's step; validated by short retraining from θ_k on top- vs random- vs bottom-scored logged samples (`stage2_attribution.py`, `stage2_counterfactual.py`); EK-FAC (MDA's curvature) as an ablation (`stage2_ekfac.py`) | done for the 3B control and 7B steps 1–200. Counterfactual gate (top > every random draw > bottom) passed at k = 20, 50, 70, 80, 100, 120 (7B, 16 components trained) and k = 30, 50 (3B, all weights; also components only); k = 150, 180: gate passed. Task-type counterfactuals at k = 50–180 rank as the per-task scores predict (abduction first at k = 50–120 and 180, output prediction at 150; pooled Spearman +0.87). EK-FAC ranking: counterfactual effect within 10% of the identity ranking's (14 of 16 cells within ±6%; 3B k = 30; 7B k = 80, 120) |
+| 5 | Attribution: MDA's score (Chen, Luo, Pan, arXiv 2601.21996) with Ĥ = I and the policy-gradient loss L_i = −Σ_t A_t log π(y_t) of logged rollout i in place of the LM loss, i.e. ⟨∇F(θ_k), −∇L_i(θ_k)⟩ with F the mean logit difference at the probe tokens, restricted to the selected components' parameters (MLP weights; q_proj rows and bias and o_proj columns of the heads), at the latest kept checkpoint θ_k before the sample's step; validated by short retraining from θ_k on top- vs random- vs bottom-scored logged samples (`stage2_attribution.py`, `stage2_counterfactual.py`); EK-FAC (MDA's curvature) as an ablation (`stage2_ekfac.py`) | done for the 3B control and 7B steps 1–200. Counterfactual gate (top > every random draw > bottom) passed at k = 20, 50, 70, 80, 100, 120 (7B, 16 components trained) and k = 30, 50 (3B, all weights; also components only); k = 150, 180: gate passed. Task-type counterfactuals at k = 50, 70, 80, 120, 150 and 180: a batch's mean score orders its ΔF within each checkpoint (Spearman +0.78 to +0.97); abduction's excess over a random batch, clear at k = 70–120, is gone at k = 150 and not detectable at 180. EK-FAC ranking: counterfactual effect within 10% of the identity ranking's (14 of 16 cells within ±6%; 3B k = 30; 7B k = 80, 120) |
 
 ## Patching definition (`src/stage2/patching.py`)
 
@@ -575,11 +575,12 @@ prediction at k = 80 (seed 0) does not replicate; output prediction is at the mi
 average (means +0.058 / −0.006 / +0.075 vs +0.031 / +0.054 / +0.052: above at k = 70 and 120, below
 at k = 80; 3 of 9 draws above every mixed random draw, 1 below every one). Proposer tasks are at or
 below the random mean except gen_code_f at k = 70 (mean +0.067; seeds 1 and 2 above every mixed random
-draw). So up to k = 120 the solver's abduction task is the only task type that moves the math
-mechanism more than a random batch at every checkpoint tested, in the scores and causally (output
-prediction and gen_code_f exceed the random level only at some checkpoints or seeds). At k = 150 and
-180 this no longer holds: see the task-type results in the steps 1–200 section, where the per-task
-scores still predict which task type moves F most.
+draw). So at k = 70, 80 and 120 the solver's abduction task is the only task type that moves the
+math mechanism more than a random batch at every checkpoint, in the scores and causally (output
+prediction, gen_code_f and, in one draw at k = 70, gen_code_o exceed the random level only at some
+checkpoints or seeds). At k = 150 this no longer holds causally, and at k = 180 abduction cannot be told
+apart from the mixed random draws, although its scores stay above the pool mean at both: see the
+task-type results in the steps 1–200 section.
 
 ### EK-FAC variant of the score (MDA's curvature term)
 
@@ -830,17 +831,28 @@ and 2, same protocol; k = 70, 80 and 120 repeated from the replicated table abov
 | gen_code_f (proposer) | +0.008 / +0.101 / +0.093 | +0.022 / +0.032 / −0.006 | −0.020 / −0.005 / −0.024 | −0.006 / +0.002 / −0.023 | +0.039 / −0.011 / +0.016 |
 | mixed random, 6 draws: mean (min … max) | +0.031 (−0.002 … +0.063) | +0.054 (−0.002 … +0.092) | +0.052 (−0.024 … +0.097) | +0.015 (−0.004 … +0.038) | +0.042 (+0.002 … +0.086) |
 
-- Abduction no longer moves F more than a random batch in the late phase. At k = 150 its three draws
-  (−0.006, +0.007, −0.011) sit at or below the mixed random mean (+0.015), and output prediction leads
-  (+0.049 and +0.047, above every mixed random draw; −0.007 for the third seed). At k = 180 no task
-  type beats every mixed random draw, and every task's mean (−0.012 to +0.040) is at or below the
-  mixed random mean (+0.042). So the earlier conclusion that abduction is the one task type above a
-  random batch holds for k = 50–120 only.
-- The scores predict these task effects, including the change at k = 150 (a post-hoc check). For each
-  checkpoint, compare each task's mean score in the pool (steps k+1..k+10) minus the pool's mean score
-  with the task's mean ΔF minus the mixed random mean. The task ranked first by score is the one whose
-  batches move F most at every checkpoint (abduction at k = 50, 70, 80, 120 and 180; output prediction
-  at 150), and the Spearman correlation across the six tasks is +1.00, +0.60, +0.77, +0.94 and +0.83
-  at k = 70, 80, 120, 150 and 180 (+0.37 at k = 50, one seed). With six tasks per checkpoint each
-  correlation alone is weak evidence; pooled over the 30 task × checkpoint cells with three seeds,
-  Spearman +0.87 (p < 0.001).
+- Abduction's excess over a random batch, clear at k = 70, 80 and 120 (8 of 9 draws above every mixed
+  random draw), is gone at k = 150 and not detectable at k = 180. At k = 150 its three draws (−0.006,
+  +0.007, −0.011) are below the mixed random mean (+0.015; difference −0.018, Welch 95% CI −0.041 to
+  +0.004). At k = 180 its mean (+0.040) equals the mixed random mean (+0.042; 95% CI of the difference
+  −0.044 to +0.041), but that baseline is high: the six mixed batches' own mean scores average +74
+  against a pool mean of +44 (two of them +157 and +150), and those two give the two largest mixed ΔF.
+  At k = 150 output prediction has the highest mean (+0.030: +0.049 and +0.047, above every mixed
+  random draw, and −0.007), 0.007 above gen_code_i (+0.023); one gen_code_o draw (+0.052) is also
+  above every mixed random draw. So the earlier conclusion that abduction is the one task type above a
+  random batch holds at k = 70, 80 and 120 (at k = 50 its single draw, +0.027, is inside the random
+  range).
+- The scores order these effects within each checkpoint (a post-hoc check;
+  `analysis/cf_task_types_azr_coder7b_logged.csv` and `_checkpoints.csv`). Per batch: a trained batch's
+  own mean score against its ΔF, over the single-task and mixed random batches of a checkpoint (24
+  batches; 12 at k = 50), gives Spearman +0.97, +0.96, +0.89, +0.95, +0.90 and +0.78 at k = 50, 70, 80,
+  120, 150 and 180. Per task: a task's mean score in the pool minus the pool's mean, against its mean
+  ΔF minus the mixed random mean, gives +0.37 (one seed), +1.00, +0.60, +0.77, +0.94 and +0.83; pooled
+  over the 30 three-seed cells +0.87 (one-sided permutation p < 10⁻⁴ with task labels permuted within
+  each checkpoint; +0.83 with ranks taken within each checkpoint). The task with the highest mean score
+  also has the highest mean ΔF at every checkpoint (abduction; output prediction at k = 150), but this
+  is one persistent pattern plus one switch, and the leads at k = 50, 150 and 180 (+0.020 from one
+  seed, +0.007, +0.015) are within seed noise (SE of a difference between two 3-seed means 0.023). The
+  scores order the batches but do not give the size of their effect: at k = 180 abduction's pool mean
+  score is 3.1 times the pool's, yet its ΔF is at the mixed level, and with AdamW the update size is
+  nearly the same for every batch (|Δθ| 0.10–0.12).
