@@ -76,3 +76,38 @@ def sampled_effects(results_path: Path) -> pd.DataFrame:
     out["k_base"] = n["base"].to_numpy()
     out["effect"] = out.p_azr_branch - out.p_base_branch
     return out
+
+
+def control_diagnostics(sets: dict[str, list[str]], n_layers: int, band: int = 2) -> pd.DataFrame:
+    """Is each random control of a top-k set file (stage2_make_sets.py) a real control?
+
+    Per k and control (randkind: same numbers of MLPs and heads from any layer; randband: each
+    replacement within +-band layers), from the draws themselves: distinct sets and distinct MLP
+    subsets drawn, draws containing the last layer's MLP, whether the band had to widen (a drawn MLP
+    farther than +-band from every top-set MLP), and the floor of an empirical p-value over distinct
+    sets, 1 / (1 + distinct sets). valid: randkind needs a pool of other MLPs at least twice the
+    number drawn (else the draw is nearly forced); randband needs no widening and more than one
+    distinct MLP subset.
+    """
+    last_mlp = f"L{n_layers - 1}.MLP"
+    rows = []
+    ks = sorted(int(n[3:]) for n in sets if n.startswith("top") and n[3:].isdigit())
+    for k in ks:
+        top = sets[f"top{k}"]
+        top_mlp_layers = [int(c.split(".")[0][1:]) for c in top if c.endswith(".MLP")]
+        for control in ("randkind", "randband"):
+            draws = [v for n, v in sets.items() if n.startswith(f"{control}{k}_")]
+            if not draws:
+                continue
+            mlp_subsets = {tuple(sorted(c for c in v if c.endswith(".MLP"))) for v in draws}
+            drawn_layers = {int(c.split(".")[0][1:]) for v in draws for c in v if c.endswith(".MLP")}
+            widened = any(min((abs(l - t) for t in top_mlp_layers), default=0) > band for l in drawn_layers)
+            n_mlp, pool = len(top_mlp_layers), n_layers - len(top_mlp_layers)
+            n_sets = len({tuple(sorted(v)) for v in draws})
+            valid = (pool >= 2 * n_mlp) if control == "randkind" else (not widened and len(mlp_subsets) > 1)
+            rows.append({"k": k, "control": control, "n_draws": len(draws), "n_distinct_sets": n_sets,
+                         "n_distinct_mlp_subsets": len(mlp_subsets), "n_mlp_top": n_mlp, "mlp_pool": pool,
+                         "draws_with_last_mlp": sum(last_mlp in v for v in draws),
+                         "band_widened": widened if control == "randband" else None,
+                         "p_floor_distinct": 1 / (1 + n_sets), "valid": bool(valid)})
+    return pd.DataFrame(rows)

@@ -12,6 +12,10 @@ scripts/stage2_patch.py --mode sets --sets FILE:
                    replaces (excluding the top{k} members). Note: matching on the exact layer is not
                    a control for MLPs (one per layer), so it is not used.
 
+Also writes <out>.diagnostics.csv (stage2.analysis.control_diagnostics: distinct draws, band widening,
+p-value floor, `valid`) and warns about controls that are nearly forced draws. The draws themselves
+are unchanged by this check, so existing set files stay reproducible.
+
     python scripts/stage2_make_sets.py --source azr --ks 1 2 4 8 16 32 64 --n-random 100
 """
 
@@ -23,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from stage1.step3 import DIVERGENCE_PATH
+from stage2.analysis import control_diagnostics
 from stage2.patching import Component, all_components
 
 ROOT = DIVERGENCE_PATH.parents[1] / "stage2"
@@ -82,6 +87,12 @@ def main() -> None:
     with open(out, "w") as f:
         json.dump(sets, f, indent=1)
     print(f"wrote {len(sets)} sets to {out}")
+    diag = control_diagnostics(sets, n_layers, band=args.band)
+    if len(diag):
+        diag.to_csv(Path(str(out)[:-len(".json")] + ".diagnostics.csv"), index=False)
+        for _, r in diag[~diag.valid].iterrows():
+            print(f"WARNING k={r.k} {r.control}: not a usable control ({r.n_distinct_mlp_subsets} distinct MLP subsets "
+                  f"in {r.n_draws} draws, {r.draws_with_last_mlp} with the last layer's MLP)")
 
 
 if __name__ == "__main__":

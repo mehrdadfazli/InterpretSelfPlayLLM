@@ -52,13 +52,15 @@ def fig_topk() -> None:
         allk = pd.read_csv(ROOT / "analysis" / f"{name}_decisive_topk.csv")
         allk = allk[(allk.metric == "margin") & (allk.tokens == "decisive")].groupby("k").top_recovery.first()
         top = pd.concat([top, allk[~allk.index.isin(top.index)]]).sort_index()
+        if "valid" in t.columns:  # drop nearly forced draws (stage2.analysis.control_diagnostics)
+            t = t[t.valid.astype(bool)]
         for ctrl, color, label, dy in (("randband", AQUA, "random, ±2 layers", 4), ("randkind", ORANGE, "random, any layer", -4)):
             c = t[t.control == ctrl].set_index("k").sort_index()
             ax.fill_between(c.index, c.rand_q025, c.rand_q975, color=color, alpha=0.18, linewidth=0)
-            ax.plot(c.index, c.rand_mean, color=color, lw=1.5, marker="o", ms=4, mec="white", mew=0.8)
+            ax.plot(c.index, c.rand_mean, color=color, lw=1.5, marker="o", ms=4, mec="white", mew=0.8, label=label)
             ax.annotate(label, (c.index[-1], c.rand_mean.iloc[-1]), xytext=(4, dy), textcoords="offset points",
                         va="center", fontsize=6.5, color=INK2)
-        ax.plot(top.index, top.values, color=BLUE, lw=1.5, marker="o", ms=4.5, mec="white", mew=0.8)
+        ax.plot(top.index, top.values, color=BLUE, lw=1.5, marker="o", ms=4.5, mec="white", mew=0.8, label="top-k components")
         ax.annotate("top-k components", (top.index[1], top.values[1]), xytext=(-3, 7), textcoords="offset points",
                     ha="right", fontsize=6.5, color=INK2)
         k16 = top.loc[16]
@@ -73,8 +75,13 @@ def fig_topk() -> None:
         ax.set_title(title, loc="left")
     axes[0].set_ylabel("share of all-component effect")
     axes[0].set_ylim(-0.65, 1.08)
-    fig.text(0.01, -0.04, "126 decisive tokens, 95 problems. Bands: 2.5–97.5% of 100 random sets matched in number of "
-             "MLPs and heads (no disjoint control exists for k ≥ 32).", fontsize=6, color=INK2)
+    handles, labels = axes[1].get_legend_handles_labels()
+    order = sorted(range(len(labels)), key=lambda i: labels[i] != "top-k components")
+    axes[1].legend([handles[i] for i in order], [labels[i] for i in order], loc="lower right", frameon=False,
+                   fontsize=6.5, handlelength=1.6)
+    fig.text(0.01, -0.06, "126 decisive tokens, 95 problems. Bands: 2.5–97.5% of 100 random sets disjoint from the top set, "
+             "matched in numbers of MLPs and heads,\nshown only where the draw is a real control (±2 layers: k ≤ 4; any layer: "
+             "k ≤ 8). Beyond that the pool of other MLPs is nearly used up and the draw is forced.", fontsize=6, color=INK2)
     fig.tight_layout()
     save(fig, "fig_topk")
     plt.close(fig)
