@@ -18,6 +18,14 @@ models:
     gguf_file: AceCoder-Qwen2.5-Coder-7B-Base-Rule.f16.gguf
     gguf_sha256: d5e9f7b2a1134e881478d85e191c272cd880d7b29b16893910dcea7bd52039dc
 
+  # Stage 2 3B pair (attribution pilot on the logged 3B re-run). Same base family, released AZR 3B.
+  base3b:
+    repo: Qwen/Qwen2.5-Coder-3B
+    revision: 09d9bc5d376b0cfa0100a0694ea7de7232525803
+  azr3b:
+    repo: andrewzh/Absolute_Zero_Reasoner-Coder-3b
+    revision: a4cd618e0fa10bd3ca8d74bbe43b3cdab31653b2
+
 # Vendored evaluation harness and benchmark JSONLs (not copied into this repo). Local clone: $AZR_REPO_DIR.
 azr_repo:
   url: https://github.com/LeapLabTHU/Absolute-Zero-Reasoner

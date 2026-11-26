@@ -39,6 +39,9 @@ MODEL_SPECS = {
     "base": {"path": BASE_REPO, "revision": BASE_REVISION},
     "azr": {"path": AZR_REPO, "revision": AZR_REVISION},
     "acecoder": {"path": str(ACE_MODEL_DIR), "revision": ACE_GGUF_REVISION},
+    # Stage 2 3B pair
+    "base3b": {"path": _MODELS["base3b"]["repo"], "revision": _MODELS["base3b"]["revision"]},
+    "azr3b": {"path": _MODELS["azr3b"]["repo"], "revision": _MODELS["azr3b"]["revision"]},
 }
 
 # Verbatim PROMPT_TEMPLATES["qwen-boxed"] from the official AZR math eval.

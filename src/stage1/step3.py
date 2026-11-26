@@ -27,6 +27,8 @@ CANDIDATE_CAP = 50  # applied only if the pilot projects > 10 A100-hours
 
 
 def resolve_model(name: str) -> str:
+    if name not in MODEL_SPECS and Path(name).exists():  # a local checkpoint (e.g. a re-run step)
+        return str(name)
     spec = MODEL_SPECS[name]
     path = Path(spec["path"])
     if path.exists():
