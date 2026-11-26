@@ -1,0 +1,366 @@
+problem_id,t,set,p_azr_branch,p_base_branch,k_azr,k_base,effect,decisive,benchmark,y_t_str,base_token_str,group
+gsm8k/100,75,confirmed,0.625,0.5,8,8,0.125,True,gsm8k,left,frac,decisive
+gsm8k/1094,20,confirmed,0.125,0.375,8,8,-0.25,False,gsm8k, follow, consider,confirmed_not_decisive
+gsm8k/1094,26,confirmed,0.75,0.5,8,8,0.25,True,gsm8k, **, Determine,decisive
+gsm8k/1129,6,reverse,0.25,0.625,8,8,-0.375,False,gsm8k, to,":
+
+",reverse
+gsm8k/1129,26,confirmed,0.375,0.75,8,8,-0.375,True,gsm8k,.,",",decisive
+gsm8k/1129,50,reverse,1.0,0.625,8,8,0.375,False,gsm8k,",", of,reverse
+gsm8k/1129,189,reverse,1.0,1.0,8,8,0.0,False,gsm8k, subtract, get,reverse
+gsm8k/1158,47,reverse,0.625,0.625,8,8,0.0,False,gsm8k, for, of,reverse
+gsm8k/1158,91,reverse,0.75,0.5,8,8,0.25,False,gsm8k,**,Step,reverse
+gsm8k/1158,111,confirmed,1.0,1.0,8,8,0.0,True,gsm8k, bottle, juice,decisive
+gsm8k/1158,112,reverse,0.625,0.75,8,8,-0.125,False,gsm8k, of, covers,reverse
+gsm8k/1175,13,confirmed,1.0,0.625,8,8,0.375,True,gsm8k, **, In,decisive
+gsm8k/1205,87,confirmed,1.0,0.875,8,8,0.125,True,gsm8k,),")
+
+",decisive
+gsm8k/1231,16,confirmed,0.875,0.125,8,8,0.75,True,gsm8k, **, Add,decisive
+gsm8k/1239,48,reverse,0.5,0.625,8,8,-0.125,False,gsm8k, , day,reverse
+gsm8k/1239,61,confirmed,0.375,0.5,8,8,-0.125,False,gsm8k, in,":
+
+",confirmed_not_decisive
+gsm8k/1275,1,confirmed,0.5,0.5,8,8,0.0,True,gsm8k, determine, find,decisive
+gsm8k/1306,25,confirmed,0.625,0.75,8,8,-0.125,True,gsm8k, we, he,decisive
+gsm8k/1306,144,confirmed,0.75,0.625,8,8,0.125,False,gsm8k, already, have,confirmed_not_decisive
+gsm8k/1306,218,confirmed,0.875,0.375,8,8,0.5,True,gsm8k, (,",",decisive
+gsm8k/182,0,confirmed,0.375,0.125,8,8,0.25,False,gsm8k,Let,Step,confirmed_not_decisive
+gsm8k/182,46,confirmed,0.75,0.0,8,8,0.75,True,gsm8k, Jan, Mark,decisive
+gsm8k/186,2,confirmed,0.5,0.5,8,8,0.0,False,gsm8k, out, the,confirmed_not_decisive
+gsm8k/186,14,confirmed,0.5,0.625,8,8,-0.125,True,gsm8k, follow, first,decisive
+gsm8k/20,1,confirmed,0.125,0.5,8,8,-0.375,False,gsm8k, determine, solve,confirmed_not_decisive
+gsm8k/20,77,confirmed,0.0,0.25,8,8,-0.25,False,gsm8k, accounting, subtract,confirmed_not_decisive
+gsm8k/20,88,confirmed,0.125,0.0,8,8,0.125,True,gsm8k, amount, volume,decisive
+gsm8k/20,140,confirmed,0.5,0.25,8,8,0.25,False,gsm8k, , orange,confirmed_not_decisive
+gsm8k/20,306,reverse,0.125,0.375,8,8,-0.25,False,gsm8k,":
+", ,reverse
+gsm8k/20,324,confirmed,0.25,0.75,8,8,-0.5,False,gsm8k, \, +,confirmed_not_decisive
+gsm8k/20,367,confirmed,0.875,0.0,8,8,0.875,True,gsm8k, which, so,decisive
+gsm8k/245,67,confirmed,0.625,0.5,8,8,0.125,False,gsm8k, information, problem,confirmed_not_decisive
+gsm8k/245,72,confirmed,0.5,0.5,8,8,0.0,True,gsm8k, (, is,decisive
+gsm8k/316,37,confirmed,0.25,0.5,8,8,-0.25,False,gsm8k, Determine, Calculate,confirmed_not_decisive
+gsm8k/316,134,confirmed,1.0,0.625,8,8,0.375,True,gsm8k, \, ,decisive
+gsm8k/481,121,confirmed,0.25,0.25,8,8,0.0,False,gsm8k, (, and,confirmed_not_decisive
+gsm8k/489,52,confirmed,0.625,0.125,8,8,0.5,True,gsm8k, South,4,decisive
+gsm8k/677,90,reverse,0.625,0.625,8,8,0.0,False,gsm8k, goal, remaining,reverse
+gsm8k/677,120,confirmed,1.0,0.875,8,8,0.125,True,gsm8k, number, remaining,decisive
+gsm8k/677,165,confirmed,1.0,0.5,8,8,0.5,True,gsm8k,Verify,D,decisive
+gsm8k/831,29,confirmed,0.625,0.375,8,8,0.25,True,gsm8k,:,**:,decisive
+gsm8k/831,47,reverse,0.375,0.5,8,8,-0.125,False,gsm8k,":
+", hanging,reverse
+gsm8k/831,102,confirmed,0.5,0.375,8,8,0.125,False,gsm8k, , installation,confirmed_not_decisive
+gsm8k/831,104,confirmed,0.375,0.5,8,8,-0.125,False,gsm8k,")
+", mirrors,confirmed_not_decisive
+gsm8k/831,143,confirmed,0.625,0.75,8,8,-0.125,False,gsm8k, for,:,confirmed_not_decisive
+gsm8k/831,166,confirmed,1.0,0.625,8,8,0.375,True,gsm8k, number, cost,decisive
+math500/123,7,confirmed,0.5,0.0,8,8,0.5,True,math500, \(, $,decisive
+math500/123,80,reverse,0.75,0.875,8,8,-0.125,False,math500, problem, diagram,reverse
+math500/141,16,confirmed,0.5,0.75,8,8,-0.25,True,math500, consider, find,decisive
+math500/141,95,confirmed,0.875,0.5,8,8,0.375,True,math500,:,:**,decisive
+math500/141,143,confirmed,1.0,0.25,8,8,0.75,False,math500,".
+
+",".
+",confirmed_not_decisive
+math500/149,30,confirmed,1.0,0.75,8,8,0.25,True,math500, **, Rosa,decisive
+math500/149,38,reverse,0.375,0.875,8,8,-0.5,False,math500, Rosa, The,reverse
+math500/149,42,confirmed,0.875,0.75,8,8,0.125,True,math500, a, divisible,decisive
+math500/166,7,confirmed,0.375,0.125,8,8,0.25,True,math500, \(, $,decisive
+math500/166,188,reverse,0.75,0.625,8,8,0.125,False,math500,"]
+","]
+
+",reverse
+math500/175,18,confirmed,0.5,0.375,8,8,0.125,True,math500,),"),",decisive
+math500/190,1,confirmed,0.625,0.75,8,8,-0.125,True,math500, determine, find,decisive
+math500/197,2,confirmed,0.375,0.0,8,8,0.375,False,math500, how, the,confirmed_not_decisive
+math500/197,8,confirmed,0.875,0.0,8,8,0.875,True,math500, \(, $,decisive
+math500/200,90,confirmed,0.5,0.375,8,8,0.125,True,math500, find, convert,decisive
+math500/223,15,confirmed,0.5,0.375,8,8,0.125,False,math500, \, $\,confirmed_not_decisive
+math500/223,36,confirmed,0.5,0.75,8,8,-0.25,True,math500, will, can,decisive
+math500/226,1,confirmed,0.625,0.125,8,8,0.5,True,math500, determine, solve,decisive
+math500/230,1,confirmed,0.25,0.125,8,8,0.125,False,math500, determine, find,confirmed_not_decisive
+math500/230,6,confirmed,0.625,0.0,8,8,0.625,True,math500, \(, $,decisive
+math500/234,8,confirmed,0.75,0.25,8,8,0.5,False,math500, the, $,confirmed_not_decisive
+math500/234,10,confirmed,0.875,0.375,8,8,0.5,True,math500, \(, $,decisive
+math500/241,15,confirmed,0.625,0.5,8,8,0.125,True,math500, \(, $,decisive
+math500/241,170,reverse,0.5,0.5,8,8,0.0,False,math500, often, easier,reverse
+math500/244,216,confirmed,0.125,0.125,8,8,0.0,False,math500, This, Simpl,confirmed_not_decisive
+math500/244,391,confirmed,0.0,0.0,8,8,0.0,False,math500, \, Convert,confirmed_not_decisive
+math500/244,433,confirmed,0.125,0.25,8,8,-0.125,False,math500,-, \,confirmed_not_decisive
+math500/244,574,confirmed,0.125,0.25,8,8,-0.125,True,math500, \(, sum,decisive
+math500/244,635,confirmed,0.625,0.25,8,8,0.375,False,math500, the, better,confirmed_not_decisive
+math500/249,6,confirmed,0.25,0.0,8,8,0.25,True,math500, \(, $,decisive
+math500/249,70,confirmed,0.125,0.125,8,8,0.0,True,math500, (, t,decisive
+math500/249,159,confirmed,0.25,0.625,8,8,-0.375,True,math500," 
+", Expand,decisive
+math500/252,8,confirmed,0.375,0.25,8,8,0.125,False,math500, \(, $,confirmed_not_decisive
+math500/260,2,confirmed,0.25,0.125,8,8,0.125,False,math500, the, $\,confirmed_not_decisive
+math500/261,48,reverse,0.25,0.875,8,8,-0.625,False,math500, Ins, properties,reverse
+math500/290,12,confirmed,0.25,0.25,8,8,0.0,True,math500, $$,",",decisive
+math500/290,43,confirmed,0.75,0.375,8,8,0.375,False,math500, follow, first,confirmed_not_decisive
+math500/290,93,confirmed,0.25,0.375,8,8,-0.125,True,math500, for, the,decisive
+math500/290,231,confirmed,0.75,0.0,8,8,0.75,True,math500,6,2,decisive
+math500/313,1,confirmed,0.75,0.5,8,8,0.25,False,math500, determine, find,confirmed_not_decisive
+math500/313,15,confirmed,0.25,0.125,8,8,0.125,False,math500, follow, calculate,confirmed_not_decisive
+math500/313,21,confirmed,1.0,0.625,8,8,0.375,True,math500, **, Calculate,decisive
+math500/315,2,reverse,0.875,0.875,8,8,0.0,False,math500, the, this,reverse
+math500/315,47,confirmed,0.75,0.625,8,8,0.125,True,math500, Therefore, The,decisive
+math500/315,88,reverse,0.875,0.5,8,8,0.375,False,math500,b,r,reverse
+math500/315,120,confirmed,1.0,0.625,8,8,0.375,True,math500, ar, \,decisive
+math500/315,426,reverse,1.0,1.0,8,8,0.0,False,math500,This,So,reverse
+math500/323,1,confirmed,0.25,0.0,8,8,0.25,False,math500, determine, solve,confirmed_not_decisive
+math500/323,6,confirmed,0.375,0.25,8,8,0.125,True,math500, \(, $,decisive
+math500/323,91,confirmed,0.875,0.625,8,8,0.25,True,math500, from, on,decisive
+math500/334,14,confirmed,1.0,1.0,8,8,0.0,True,math500, determine, solve,decisive
+math500/36,7,confirmed,0.375,0.125,8,8,0.25,False,math500, \, $(,confirmed_not_decisive
+math500/36,48,confirmed,0.5,1.0,8,8,-0.5,True,math500,:,**:,decisive
+math500/36,71,confirmed,0.625,0.625,8,8,0.0,False,math500, the,",",confirmed_not_decisive
+math500/360,5,confirmed,1.0,0.625,8,8,0.375,True,math500, \(, $,decisive
+math500/37,107,reverse,0.5,0.5,8,8,0.0,False,math500, five, rotational,reverse
+math500/37,111,confirmed,0.875,0.625,8,8,0.25,True,math500, rotating, it,decisive
+math500/382,11,confirmed,0.125,0.375,8,8,-0.25,True,math500, by, in,decisive
+math500/394,5,confirmed,0.875,0.5,8,8,0.375,True,math500, \(, $,decisive
+math500/403,1,reverse,0.125,0.375,8,8,-0.25,False,math500, determine, solve,reverse
+math500/403,21,confirmed,0.625,0.375,8,8,0.25,True,math500, \(, $,decisive
+math500/408,5,confirmed,0.25,0.0,8,8,0.25,False,math500, the, a,confirmed_not_decisive
+math500/408,29,confirmed,0.0,0.0,8,8,0.0,False,math500, determine, find,confirmed_not_decisive
+math500/408,53,confirmed,0.0,0.0,8,8,0.0,False,math500, image, reflection,confirmed_not_decisive
+math500/408,136,confirmed,0.25,0.125,8,8,0.125,False,math500,\,$$,confirmed_not_decisive
+math500/408,137,confirmed,0.125,0.125,8,8,0.0,False,math500,"[
+",[\,confirmed_not_decisive
+math500/408,339,confirmed,0.0,0.0,8,8,0.0,False,math500,},}$,confirmed_not_decisive
+math500/408,386,confirmed,0.0,0.125,8,8,-0.125,True,math500,",", equation,decisive
+math500/408,541,confirmed,0.0,0.125,8,8,-0.125,False,math500,begin,text,confirmed_not_decisive
+math500/408,564,confirmed,0.125,0.125,8,8,0.0,False,math500, x, \,confirmed_not_decisive
+math500/423,34,confirmed,0.25,0.25,8,8,0.0,False,math500, x,x,confirmed_not_decisive
+math500/423,145,confirmed,1.0,0.5,8,8,0.5,True,math500,").
+
+",).,decisive
+math500/435,1,confirmed,0.5,0.5,8,8,0.0,True,math500, determine, find,decisive
+math500/464,54,reverse,0.75,0.625,8,8,0.125,False,math500, values, value,reverse
+math500/464,59,confirmed,0.625,0.5,8,8,0.125,True,math500,Let,Step,decisive
+math500/468,1,confirmed,0.375,0.375,8,8,0.0,False,math500, determine, find,confirmed_not_decisive
+math500/468,6,confirmed,0.875,0.75,8,8,0.125,True,math500, \(, $,decisive
+math500/482,35,reverse,0.25,0.25,8,8,0.0,False,math500, \, in,reverse
+math500/483,7,confirmed,0.0,0.125,8,8,-0.125,True,math500, for, given,decisive
+math500/483,66,confirmed,0.25,0.125,8,8,0.125,False,math500, the, Her,confirmed_not_decisive
+math500/483,100,confirmed,0.125,0.25,8,8,-0.125,False,math500, \,\,confirmed_not_decisive
+math500/483,180,confirmed,0.25,0.125,8,8,0.125,False,math500,-, Side,confirmed_not_decisive
+math500/483,301,confirmed,0.125,0.0,8,8,0.125,False,math500,Multiply,Is,confirmed_not_decisive
+math500/483,493,reverse,0.25,0.5,8,8,-0.25,False,math500,a,(a,reverse
+math500/483,525,confirmed,0.125,0.0,8,8,0.125,False,math500,},"}.
+",confirmed_not_decisive
+math500/483,567,confirmed,0.125,0.25,8,8,-0.125,False,math500, the, Law,confirmed_not_decisive
+math500/489,1,confirmed,0.5,0.25,8,8,0.25,True,math500, determine, find,decisive
+math500/51,5,confirmed,1.0,0.375,8,8,0.625,True,math500, \(, $,decisive
+math500/7,8,confirmed,0.75,0.25,8,8,0.5,False,math500, given,",",confirmed_not_decisive
+math500/7,75,confirmed,0.625,0.375,8,8,0.25,False,math500, \(,'s,confirmed_not_decisive
+math500/7,134,confirmed,0.75,0.625,8,8,0.125,True,math500,":
+", \,decisive
+math500/7,292,confirmed,1.0,0.0,8,8,1.0,True,math500,Compute,Normalize,decisive
+math500/78,34,reverse,0.5,0.625,8,8,-0.125,False,math500,),"),",reverse
+math500/82,14,confirmed,0.5,0.125,8,8,0.375,False,math500, \(, $,confirmed_not_decisive
+math500/82,87,confirmed,0.75,0.75,8,8,0.0,True,math500,\,\[,decisive
+math500/82,127,reverse,0.5,0.375,8,8,0.125,False,math500,_,_A,reverse
+math500/82,155,confirmed,1.0,0.875,8,8,0.125,True,math500,").
+
+",).,decisive
+minerva_math/100,1,confirmed,0.125,0.0,8,8,0.125,False,minerva_math, determine, find,confirmed_not_decisive
+minerva_math/100,5,confirmed,0.375,0.125,8,8,0.25,False,minerva_math, \(, $,confirmed_not_decisive
+minerva_math/100,15,confirmed,0.625,0.5,8,8,0.125,True,minerva_math,),"),",decisive
+minerva_math/143,34,confirmed,0.25,0.125,8,8,0.125,False,minerva_math, primarily, occurs,confirmed_not_decisive
+minerva_math/143,46,confirmed,0.125,0.5,8,8,-0.375,True,minerva_math, during, when,decisive
+minerva_math/143,84,confirmed,0.125,0.0,8,8,0.125,False,minerva_math, (,.,confirmed_not_decisive
+minerva_math/143,100,confirmed,0.25,0.0,8,8,0.25,False,minerva_math, one, the,confirmed_not_decisive
+minerva_math/143,106,confirmed,0.125,0.125,8,8,0.0,False,minerva_math, producing, the,confirmed_not_decisive
+minerva_math/143,148,confirmed,0.0,0.125,8,8,-0.125,False,minerva_math, we, the,confirmed_not_decisive
+minerva_math/143,153,confirmed,0.0,0.0,8,8,0.0,False,minerva_math, specific, time,confirmed_not_decisive
+minerva_math/143,211,confirmed,0.0,0.0,8,8,0.0,False,minerva_math, about, approximately,confirmed_not_decisive
+minerva_math/185,1,reverse,0.5,0.125,8,8,0.375,False,minerva_math, determine, find,reverse
+minerva_math/243,18,confirmed,0.75,0.25,8,8,0.5,True,minerva_math, \, $(,decisive
+minerva_math/258,10,reverse,0.125,0.625,8,8,-0.5,False,minerva_math, calculate, find,reverse
+minerva_math/258,148,confirmed,0.5,0.125,8,8,0.375,False,minerva_math, is, must,confirmed_not_decisive
+minerva_math/258,149,confirmed,0.875,0.125,8,8,0.75,True,minerva_math, at, between,decisive
+minerva_math/80,9,confirmed,0.5,0.125,8,8,0.375,False,minerva_math, \(, $,confirmed_not_decisive
+olympiadbench/11,87,confirmed,0.375,0.625,8,8,-0.25,True,olympiadbench, Sub, Observ,decisive
+olympiadbench/11,265,confirmed,0.5,0.875,8,8,-0.375,False,olympiadbench, behavior, functional,confirmed_not_decisive
+olympiadbench/11,271,confirmed,0.5,0.625,8,8,-0.125,True,olympiadbench, using, under,decisive
+olympiadbench/127,7,confirmed,0.875,0.25,8,8,0.625,True,olympiadbench, \(, $,decisive
+olympiadbench/131,2,confirmed,0.625,0.25,8,8,0.375,True,olympiadbench, the, this,decisive
+olympiadbench/133,6,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, the, $,decisive
+olympiadbench/140,5,confirmed,1.0,0.25,8,8,0.75,True,olympiadbench, \(, $,decisive
+olympiadbench/140,135,confirmed,0.75,0.625,8,8,0.125,True,olympiadbench,").
+
+",).,decisive
+olympiadbench/161,5,confirmed,0.375,0.0,8,8,0.375,False,olympiadbench, \(, $,confirmed_not_decisive
+olympiadbench/161,1633,confirmed,0.875,0.375,8,8,0.5,True,olympiadbench,We,The,decisive
+olympiadbench/171,109,confirmed,0.25,0.25,8,8,0.0,True,olympiadbench, the, that,decisive
+olympiadbench/171,258,reverse,0.5,0.75,8,8,-0.25,False,olympiadbench,".
+", digits,reverse
+olympiadbench/171,313,reverse,0.625,0.625,8,8,0.0,False,olympiadbench,1,0,reverse
+olympiadbench/171,318,confirmed,1.0,0.75,8,8,0.25,True,olympiadbench, each, \(,decisive
+olympiadbench/177,110,reverse,0.625,0.875,8,8,-0.25,False,olympiadbench, is, can,reverse
+olympiadbench/188,0,confirmed,0.0,0.125,8,8,-0.125,False,olympiadbench,Let,To,confirmed_not_decisive
+olympiadbench/188,9,confirmed,0.0,0.125,8,8,-0.125,False,olympiadbench,".
+
+",":
+
+",confirmed_not_decisive
+olympiadbench/188,12,confirmed,0.125,0.125,8,8,0.0,False,olympiadbench, **, Determine,confirmed_not_decisive
+olympiadbench/188,41,confirmed,0.0,0.125,8,8,-0.125,False,olympiadbench,\, \%,confirmed_not_decisive
+olympiadbench/188,45,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench,".
+","
+",confirmed_not_decisive
+olympiadbench/188,296,confirmed,0.125,0.125,8,8,0.0,True,olympiadbench, used, taken,decisive
+olympiadbench/188,335,confirmed,0.0,0.125,8,8,-0.125,False,olympiadbench,text,frac,confirmed_not_decisive
+olympiadbench/188,458,reverse,0.5,0.125,8,8,0.375,False,olympiadbench, acid, second,reverse
+olympiadbench/188,582,confirmed,0.25,0.25,8,8,0.0,False,olympiadbench, \, Subtract,confirmed_not_decisive
+olympiadbench/188,614,confirmed,0.25,0.25,8,8,0.0,False,olympiadbench, the, decimals,confirmed_not_decisive
+olympiadbench/188,670,confirmed,0.375,0.625,8,8,-0.25,True,olympiadbench, $, back,decisive
+olympiadbench/188,850,confirmed,0.5,0.125,8,8,0.375,True,olympiadbench, remaining, total,decisive
+olympiadbench/188,1055,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, Sum, Total,decisive
+olympiadbench/191,79,confirmed,0.75,0.75,8,8,0.0,True,olympiadbench,":
+", that,decisive
+olympiadbench/191,327,confirmed,0.5,0.625,8,8,-0.125,False,olympiadbench, sum, exponent,confirmed_not_decisive
+olympiadbench/199,5,confirmed,0.0,0.0,8,8,0.0,True,olympiadbench, \(, $,decisive
+olympiadbench/203,43,confirmed,0.625,0.125,8,8,0.5,False,olympiadbench,:,**:,confirmed_not_decisive
+olympiadbench/203,105,confirmed,0.25,0.625,8,8,-0.375,False,olympiadbench,Div,Factor,confirmed_not_decisive
+olympiadbench/203,118,confirmed,0.25,0.0,8,8,0.25,True,olympiadbench, (,:,decisive
+olympiadbench/203,131,reverse,0.75,0.25,8,8,0.5,False,olympiadbench, $\, $(,reverse
+olympiadbench/203,225,confirmed,0.375,0.0,8,8,0.375,False,olympiadbench,Find,Check,confirmed_not_decisive
+olympiadbench/208,19,reverse,0.0,0.125,8,8,-0.125,False,olympiadbench, the, both,reverse
+olympiadbench/208,53,confirmed,0.25,0.125,8,8,0.125,False,olympiadbench, **, O,confirmed_not_decisive
+olympiadbench/208,54,confirmed,0.125,0.25,8,8,-0.125,False,olympiadbench,Possible,Oi,confirmed_not_decisive
+olympiadbench/208,126,reverse,0.125,0.125,8,8,0.0,False,olympiadbench, We, If,reverse
+olympiadbench/208,138,confirmed,0.0,0.25,8,8,-0.25,False,olympiadbench, determine, remove,confirmed_not_decisive
+olympiadbench/208,143,confirmed,0.125,0.0,8,8,0.125,True,olympiadbench, remain, be,decisive
+olympiadbench/208,148,confirmed,0.0,0.125,8,8,-0.125,False,olympiadbench,".
+
+",".
+",confirmed_not_decisive
+olympiadbench/208,152,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench,Count,Calcul,confirmed_not_decisive
+olympiadbench/208,154,confirmed,0.125,0.125,8,8,0.0,False,olympiadbench, the, heads,confirmed_not_decisive
+olympiadbench/208,168,reverse,0.25,0.25,8,8,0.0,False,olympiadbench, (,"
+",reverse
+olympiadbench/225,5,confirmed,0.875,0.0,8,8,0.875,False,olympiadbench, \(, $,confirmed_not_decisive
+olympiadbench/225,16,confirmed,0.75,0.625,8,8,0.125,True,olympiadbench,\),\,decisive
+olympiadbench/229,6,confirmed,0.625,0.25,8,8,0.375,True,olympiadbench, \, $\,decisive
+olympiadbench/240,15,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench, \(,",",confirmed_not_decisive
+olympiadbench/241,146,confirmed,0.5,0.25,8,8,0.25,False,olympiadbench, \(, that,confirmed_not_decisive
+olympiadbench/241,295,confirmed,0.375,0.625,8,8,-0.25,False,olympiadbench,-, -,confirmed_not_decisive
+olympiadbench/241,324,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench,").
+",).,confirmed_not_decisive
+olympiadbench/270,2,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench, all, the,confirmed_not_decisive
+olympiadbench/270,5,confirmed,0.375,0.0,8,8,0.375,False,olympiadbench, \(, $,confirmed_not_decisive
+olympiadbench/270,597,confirmed,0.375,0.25,8,8,0.125,True,olympiadbench, -, +,decisive
+olympiadbench/277,42,confirmed,0.125,0.375,8,8,-0.25,False,olympiadbench, value, $,confirmed_not_decisive
+olympiadbench/278,59,confirmed,0.0,0.25,8,8,-0.25,False,olympiadbench, right, triangle,confirmed_not_decisive
+olympiadbench/278,213,confirmed,0.0,0.0,8,8,0.0,False,olympiadbench, Expand, \,confirmed_not_decisive
+olympiadbench/278,261,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench, combining, cancel,confirmed_not_decisive
+olympiadbench/278,303,confirmed,0.5,0.125,8,8,0.375,False,olympiadbench, all, the,confirmed_not_decisive
+olympiadbench/278,774,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, one, the,decisive
+olympiadbench/280,1,confirmed,0.5,0.25,8,8,0.25,False,olympiadbench, determine, solve,confirmed_not_decisive
+olympiadbench/280,4,confirmed,0.625,0.0,8,8,0.625,False,olympiadbench, \, $(,confirmed_not_decisive
+olympiadbench/280,17,confirmed,1.0,0.625,8,8,0.375,True,olympiadbench, system, given,decisive
+olympiadbench/291,1,confirmed,0.0,0.0,8,8,0.0,False,olympiadbench, determine, solve,confirmed_not_decisive
+olympiadbench/291,35,confirmed,0.25,0.125,8,8,0.125,False,olympiadbench, will, can,confirmed_not_decisive
+olympiadbench/291,79,confirmed,0.125,0.125,8,8,0.0,False,olympiadbench, logarith, equation,confirmed_not_decisive
+olympiadbench/291,83,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench,Let,Step,confirmed_not_decisive
+olympiadbench/291,469,confirmed,1.0,0.875,8,8,0.125,True,olympiadbench,^, =,decisive
+olympiadbench/291,488,confirmed,1.0,0.625,8,8,0.375,False,olympiadbench,So,###,confirmed_not_decisive
+olympiadbench/291,606,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, most, solution,decisive
+olympiadbench/297,45,confirmed,0.25,0.375,8,8,-0.125,False,olympiadbench,_,_{,confirmed_not_decisive
+olympiadbench/297,86,confirmed,0.25,0.25,8,8,0.0,False,olympiadbench, \, ,confirmed_not_decisive
+olympiadbench/297,385,confirmed,0.5,0.375,8,8,0.125,False,olympiadbench, Specifically, The,confirmed_not_decisive
+olympiadbench/297,387,confirmed,0.375,0.375,8,8,0.0,True,olympiadbench, $, the,decisive
+olympiadbench/297,400,reverse,0.25,0.25,8,8,0.0,False,olympiadbench, and,",",reverse
+olympiadbench/309,5,confirmed,1.0,0.125,8,8,0.875,True,olympiadbench, \(, $,decisive
+olympiadbench/334,69,confirmed,0.375,0.75,8,8,-0.375,True,olympiadbench, is, must,decisive
+olympiadbench/334,101,reverse,1.0,1.0,8,8,0.0,False,olympiadbench, we, let,reverse
+olympiadbench/334,147,reverse,1.0,0.875,8,8,0.125,False,olympiadbench, dishes, items,reverse
+olympiadbench/334,153,confirmed,1.0,1.0,8,8,0.0,True,olympiadbench,":
+", without,decisive
+olympiadbench/352,111,confirmed,0.25,0.25,8,8,0.0,False,olympiadbench, have, get,confirmed_not_decisive
+olympiadbench/352,137,confirmed,0.5,0.5,8,8,0.0,False,olympiadbench, the,",",confirmed_not_decisive
+olympiadbench/352,222,confirmed,0.875,0.25,8,8,0.625,True,olympiadbench,Sub,Now,decisive
+olympiadbench/371,7,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench, \(, $,confirmed_not_decisive
+olympiadbench/371,27,confirmed,0.375,0.375,8,8,0.0,False,olympiadbench, that, whose,confirmed_not_decisive
+olympiadbench/371,113,confirmed,0.375,0.625,8,8,-0.25,False,olympiadbench,",", gives,confirmed_not_decisive
+olympiadbench/380,1,reverse,0.625,0.75,8,8,-0.125,False,olympiadbench, solve, compute,reverse
+olympiadbench/382,25,confirmed,0.25,0.375,8,8,-0.125,False,olympiadbench, determine, minimize,confirmed_not_decisive
+olympiadbench/382,53,confirmed,0.875,0.75,8,8,0.125,True,olympiadbench,"):
+","),",decisive
+olympiadbench/382,126,confirmed,0.75,0.75,8,8,0.0,True,olympiadbench, for,.,decisive
+olympiadbench/459,2,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench, the, this,confirmed_not_decisive
+olympiadbench/459,12,confirmed,0.125,0.375,8,8,-0.25,True,olympiadbench, \(, $,decisive
+olympiadbench/459,85,confirmed,0.375,0.5,8,8,-0.125,True,olympiadbench, of, and,decisive
+olympiadbench/459,184,reverse,0.375,1.0,8,8,-0.625,False,olympiadbench,  ,2,reverse
+olympiadbench/459,208,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, sum, product,decisive
+olympiadbench/476,2,confirmed,0.625,0.375,8,8,0.25,False,olympiadbench, the, this,confirmed_not_decisive
+olympiadbench/488,2,confirmed,0.5,0.125,8,8,0.375,True,olympiadbench, the, this,decisive
+olympiadbench/499,0,confirmed,0.125,0.0,8,8,0.125,False,olympiadbench,To,$\,confirmed_not_decisive
+olympiadbench/499,37,confirmed,0.375,0.125,8,8,0.25,True,olympiadbench,1,Step,decisive
+olympiadbench/499,97,confirmed,0.375,0.0,8,8,0.375,True,olympiadbench, have, can,decisive
+olympiadbench/534,4,reverse,0.5,0.5,8,8,0.0,False,olympiadbench, \(, $,reverse
+olympiadbench/534,105,confirmed,0.625,0.5,8,8,0.125,False,olympiadbench, properties, logarith,confirmed_not_decisive
+olympiadbench/534,142,reverse,0.875,0.75,8,8,0.125,False,olympiadbench,".
+
+",".
+",reverse
+olympiadbench/534,146,confirmed,0.625,0.5,8,8,0.125,True,olympiadbench,S,Rew,decisive
+olympiadbench/565,39,confirmed,0.5,0.25,8,8,0.25,True,olympiadbench, and, appear,decisive
+olympiadbench/565,43,reverse,0.625,0.375,8,8,0.25,False,olympiadbench,1,Step,reverse
+olympiadbench/565,45,confirmed,0.625,0.5,8,8,0.125,True,olympiadbench, **, First,decisive
+olympiadbench/567,134,confirmed,0.875,1.0,8,8,-0.125,True,olympiadbench, compute, evaluate,decisive
+olympiadbench/567,151,reverse,0.875,0.75,8,8,0.125,False,olympiadbench, The, Recall,reverse
+olympiadbench/567,347,reverse,0.625,0.75,8,8,-0.125,False,olympiadbench, sum, consider,reverse
+olympiadbench/567,361,reverse,0.875,0.625,8,8,0.25,False,olympiadbench,),in,reverse
+olympiadbench/567,382,confirmed,0.625,0.875,8,8,-0.25,False,olympiadbench, when, modulo,confirmed_not_decisive
+olympiadbench/581,5,confirmed,0.875,0.375,8,8,0.5,True,olympiadbench, \(, $,decisive
+olympiadbench/589,12,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench,$$,$a,confirmed_not_decisive
+olympiadbench/589,19,confirmed,0.125,0.5,8,8,-0.375,False,olympiadbench, \, b,confirmed_not_decisive
+olympiadbench/589,115,confirmed,0.25,0.125,8,8,0.125,False,olympiadbench,Sub,Now,confirmed_not_decisive
+olympiadbench/589,154,confirmed,0.5,0.25,8,8,0.25,False,olympiadbench, \,(,confirmed_not_decisive
+olympiadbench/589,208,confirmed,0.375,0.5,8,8,-0.125,False,olympiadbench,"
+",",",confirmed_not_decisive
+olympiadbench/628,3,confirmed,1.0,0.5,8,8,0.5,True,olympiadbench, \(, $,decisive
+olympiadbench/633,13,confirmed,0.25,0.0,8,8,0.25,False,olympiadbench, **, Draw,confirmed_not_decisive
+olympiadbench/633,131,confirmed,0.0,0.0,8,8,0.0,False,olympiadbench, Using, Since,confirmed_not_decisive
+olympiadbench/633,291,confirmed,0.0,0.25,8,8,-0.25,False,olympiadbench, \(, also,confirmed_not_decisive
+olympiadbench/633,417,confirmed,0.625,0.875,8,8,-0.25,True,olympiadbench,Use,Calculate,decisive
+olympiadbench/634,11,confirmed,0.625,0.375,8,8,0.25,True,olympiadbench, a, geometric,decisive
+olympiadbench/634,673,reverse,0.75,1.0,8,8,-0.25,False,olympiadbench,1,4,reverse
+olympiadbench/634,706,confirmed,1.0,0.75,8,8,0.25,True,olympiadbench,},"}
+",decisive
+olympiadbench/644,71,reverse,0.25,0.5,8,8,-0.25,False,olympiadbench, with, by,reverse
+olympiadbench/644,77,confirmed,0.5,0.625,8,8,-0.125,False,olympiadbench, \(, Triangle,confirmed_not_decisive
+olympiadbench/644,124,confirmed,0.625,0.75,8,8,-0.125,True,olympiadbench, substitute, let,decisive
+olympiadbench/644,336,reverse,0.875,0.75,8,8,0.125,False,olympiadbench, +, -,reverse
+olympiadbench/644,382,confirmed,1.0,0.75,8,8,0.25,False,olympiadbench, to,":
+",confirmed_not_decisive
+olympiadbench/644,438,confirmed,0.75,0.75,8,8,0.0,False,olympiadbench,"),","):
+",confirmed_not_decisive
+olympiadbench/647,20,confirmed,0.125,0.25,8,8,-0.125,False,olympiadbench, given,",",confirmed_not_decisive
+olympiadbench/647,21,confirmed,0.5,0.25,8,8,0.25,True,olympiadbench, the, that,decisive
+olympiadbench/650,2,reverse,0.125,0.0,8,8,0.125,False,olympiadbench, \, $\,reverse
+olympiadbench/650,384,confirmed,0.625,0.75,8,8,-0.125,True,olympiadbench, Therefore, Thus,decisive
+olympiadbench/651,17,confirmed,0.375,0.125,8,8,0.25,False,olympiadbench,1,Step,confirmed_not_decisive
+olympiadbench/651,19,confirmed,0.625,0.25,8,8,0.375,False,olympiadbench, **, Since,confirmed_not_decisive
+olympiadbench/651,25,confirmed,0.875,0.625,8,8,0.25,True,olympiadbench, For, In,decisive
+olympiadbench/651,49,confirmed,0.75,1.0,8,8,-0.25,False,olympiadbench, Therefore, This,confirmed_not_decisive
+olympiadbench/651,80,confirmed,0.75,0.875,8,8,-0.125,True,olympiadbench, \,"
+",decisive
+olympiadbench/651,221,confirmed,1.0,0.375,8,8,0.625,True,olympiadbench,"]
+","]
+
+",decisive
+olympiadbench/7,1,reverse,0.25,0.5,8,8,-0.25,False,olympiadbench, determine, solve,reverse
+olympiadbench/7,50,confirmed,0.25,0.125,8,8,0.125,False,olympiadbench,_n,_{,confirmed_not_decisive
+olympiadbench/7,53,confirmed,0.5,0.25,8,8,0.25,True,olympiadbench,1,First,decisive
+olympiadbench/7,56,reverse,0.375,0.375,8,8,0.0,False,olympiadbench,Define,Initial,reverse
+olympiadbench/7,126,reverse,0.5,0.875,8,8,-0.375,False,olympiadbench,Calculate,An,reverse
+olympiadbench/7,134,confirmed,0.5,0.5,8,8,0.0,True,olympiadbench, $,:,decisive
+olympiadbench/7,346,reverse,0.125,0.75,8,8,-0.625,False,olympiadbench,+, +,reverse
+olympiadbench/7,449,reverse,0.25,0.5,8,8,-0.25,False,olympiadbench, the, if,reverse
+olympiadbench/7,461,confirmed,0.625,0.25,8,8,0.375,False,olympiadbench, For, $,confirmed_not_decisive
+olympiadbench/7,502,reverse,0.5,0.375,8,8,0.125,False,olympiadbench,^,^{,reverse

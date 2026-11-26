@@ -1,15 +1,22 @@
-# Interpreting code-to-math transfer in self-play LLMs (Stage 1)
+# Interpreting code-to-math transfer in self-play LLMs
 
 AZR-Coder-7B was trained with self-play RL on code only (Absolute Zero), yet it beats its base model
 Qwen2.5-Coder-7B, and AceCoder (the same base, trained with ordinary code RL on verifiable test rewards),
 on math. We want to know which internal changes make this possible. Stage 1 measures where AZR's math
 advantage shows up, behaviorally and token by token. Stage 2 locates the components responsible with
-activation patching. This is a CS795 course project at George Mason University (GMU).
+cross-model activation patching, tracks them through a logged re-run of AZR's self-play, and attributes
+their change to the self-generated training samples. This is a CS795 course project at George Mason
+University (GMU).
 
 ## Status
 
 - **Stage 1** (behavioral analysis and divergence tokens) is complete.
-- **Stage 2** (activation patching) is next; start with [docs/handoff.md](docs/handoff.md).
+- **Stage 2** is in progress. Cross-model activation patching localizes AZR's margin gain at the
+  decisive math tokens to 16 components (13 MLPs in layers 12–25 and 3 attention heads; 90% of the
+  all-component effect); the same components carry AZR's shift on code and on non-decisive tokens too.
+  A logged 200-step re-run of AZR tracks them during self-play, and data attribution (MDA's score with
+  identity curvature) ranks the logged self-play samples by how much they move them. Methods, results
+  and status: [docs/stage2.md](docs/stage2.md).
 
 ## Results at a glance
 
@@ -48,14 +55,16 @@ activation patching. This is a CS795 course project at George Mason University (
 |---|---|
 | [`configs/`](configs/) | `stage1.yaml`: models and revisions, prompt, stop strings and ids, sampling, vLLM settings |
 | [`src/stage1/`](src/stage1/) | Library code: config loader, harness wrapper, grading, Step 3 helpers, skill analysis |
-| [`scripts/`](scripts/) | One script per pipeline step, plus `smoke_check.py` and the paper-figure scripts |
-| [`slurm/`](slurm/) | Batch jobs for generation (`stage1_qwenboxed.slurm`) and Step 3 (`step3.slurm`) |
-| [`tests/`](tests/) | `pytest` tests: harness, grading, Step 3 helpers, skill features |
+| [`src/stage2/`](src/stage2/) | Stage 2 library: cross-model patching, attribution score, EK-FAC, CRUXEval task helpers |
+| [`scripts/`](scripts/) | One script per pipeline step (`stage2_*.py` for Stage 2, `rerun/` for the logged AZR re-run), plus `smoke_check.py` and the paper-figure scripts |
+| [`slurm/`](slurm/) | Batch jobs for generation (`stage1_qwenboxed.slurm`), Step 3 (`step3.slurm`) and Stage 2 (`stage2.slurm`) |
+| [`tests/`](tests/) | `pytest` tests: harness, grading, Step 3 helpers, skill features, Stage 2 patching, attribution, EK-FAC and code tasks |
 | [`outputs/stage1/`](outputs/stage1/) | Small committed outputs: splits, p̂, selected problems, traces, divergence tokens, tables |
+| [`outputs/stage2/`](outputs/stage2/) | Small Stage 2 outputs: analysis tables and sweep heatmaps, top-k sets, dynamics, counterfactual results, the job ledger and submit scripts (raw outputs: see Large files) |
 | [`reports/`](reports/) | Write-ups, analysis notebooks and figures |
 | [`paper/`](paper/) | Appendix figures (PDF) and `appendix_numbers.csv` |
 | [`notebooks/`](notebooks/) | `02_inspect_outputs.ipynb`: browse saved generations, regenerate on a GPU |
-| [`docs/`](docs/) | Setup, pipeline, decisions, results index, Stage 2 hand-off |
+| [`docs/`](docs/) | Setup, pipeline, decisions, results index, Stage 2 hand-off, Stage 2 methods and results (`stage2.md`) |
 | [`archive/`](archive/) | Superseded code (azr_boxed prompt, v2 extractor, one-off diagnoses); see its README |
 | [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) | Inventory of code, outputs and the OneDrive bundle |
 
@@ -103,6 +112,9 @@ Copying an already converted folder from a teammate is an optional shortcut. Det
 
 Raw generations (all samples with token ids), per-position margins, continuation token ids and the
 superseded azr_boxed runs are on OneDrive: **ONEDRIVE_LINK_TBD**. Contents and sizes are in [`PACKAGING_INVENTORY.md`](PACKAGING_INVENTORY.md) §7.
+Stage 2's raw outputs (patching parquets, per-step attribution scores, CRUXEval samples, job logs) are only
+under `outputs/stage2/` on the cluster's /scratch, and the logged AZR re-run (bf16 checkpoints every 10 steps,
+per-step batch dumps) is under `/scratch/bwei2/azr_rerun/`; neither is in the OneDrive bundle yet.
 Each archive is one `.tar.gz` with repo-relative paths; the bundle's `MANIFEST.md` says which steps need which archive.
 
 **Restoring the bundle:**
@@ -121,7 +133,8 @@ for f in "$BUNDLE"/*.tar.gz; do tar -xzf "$f" -C .; done
 - [docs/decisions.md](docs/decisions.md): design decisions, alternatives and dead ends. Read it before
   changing the pipeline.
 - [docs/results_index.md](docs/results_index.md): every committed output, with data dictionaries.
-- [docs/handoff.md](docs/handoff.md): where things stand and the suggested Stage 2 plan.
+- [docs/handoff.md](docs/handoff.md): the Stage 1 → Stage 2 hand-off (Stage 1 state and the original Stage 2 plan).
+- [docs/stage2.md](docs/stage2.md): Stage 2 scope, methods, results and current status.
 - Reports: [`reports/qwenboxed_results.md`](reports/qwenboxed_results.md),
   [`reports/step3_divergence_tokens.md`](reports/step3_divergence_tokens.md),
   [`reports/skill_analysis.md`](reports/skill_analysis.md), and the chronological run log

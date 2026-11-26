@@ -1,4 +1,5 @@
-"""Gradient-alignment (TracIn-style) attribution of the localized mechanism to AZR training samples.
+"""Gradient-alignment attribution of the localized mechanism to AZR training samples: MDA's score
+(Chen, Luo, Pan, arXiv 2601.21996, Eq. 2) with identity curvature, restricted to the components.
 
 Target F(theta): mean logit difference l[y_t] - l[b_t] over the probe tokens (AZR's token y_t vs the
 base's preferred token b_t) on fixed teacher-forced traces, read with the model's own lm_head. The

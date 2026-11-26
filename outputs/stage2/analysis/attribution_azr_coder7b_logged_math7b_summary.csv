@@ -1,0 +1,2 @@
+target,n_intervals,dF_total,lin_pred_total,pearson_dF_lin,spearman_dF_lin,sign_agree_lin,n_lin,pearson_dF_score,spearman_dF_score,sign_agree_score,n_score
+F,20,0.730290874838829,0.31976425455295904,0.9690392334007922,0.9548872180451128,0.95,20,0.7212364424316446,0.7774436090225564,0.9,20

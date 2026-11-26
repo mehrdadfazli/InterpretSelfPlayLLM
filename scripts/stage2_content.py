@@ -49,9 +49,14 @@ def main() -> None:
     ap.add_argument("--tokenizer", default="base3b")
     ap.add_argument("--frac", type=float, default=0.05)
     ap.add_argument("--min-count", type=int, default=20)
+    ap.add_argument("--steps", nargs=2, type=int, metavar=("FIRST", "LAST"),
+                    help="only samples logged in steps FIRST..LAST (inclusive); default all scored steps")
+    ap.add_argument("--tag", default="", help="suffix for the output CSV, e.g. _steps131-200")
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained(resolve_model(a.tokenizer))
     d = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(f"{a.scores_dir}/scores_step*.parquet"))], ignore_index=True)
+    if a.steps:
+        d = d[(d.step >= a.steps[0]) & (d.step <= a.steps[1])]
     d = d[d.score.notna() & (d.score != 0)].copy()
     d["sn"] = d.score / (d.n_response.clip(lower=1) * d.adv_mean.abs().clip(lower=1e-3))
     d["role"] = d.data_source.str.split("_").str[0]
@@ -88,7 +93,7 @@ def main() -> None:
                 print("  enriched in TOP:   ", ", ".join(f"{w} ({z:.0f})" for w, z in lo.head(25)[["token", "z"]].values))
                 print("  enriched in BOTTOM:", ", ".join(f"{w} ({z:.0f})" for w, z in lo.tail(25)[::-1][["token", "z"]].values))
     res = pd.concat(out, ignore_index=True)
-    path = STAGE1_OUTPUT.parent / "stage2" / "analysis" / f"content_{run.name}.csv"
+    path = STAGE1_OUTPUT.parent / "stage2" / "analysis" / f"content_{run.name}{a.tag}.csv"
     res.to_csv(path, index=False)
     print(f"wrote {path}")
 

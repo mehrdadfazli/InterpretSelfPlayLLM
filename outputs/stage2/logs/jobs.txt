@@ -1,0 +1,48 @@
+3804353 3804365 3804366 3804367
+ace_both 3805047 topk 3805048 rev_sanity 3805049 rev_topk 3805050
+resubmitted topk 3805051 rev_sanity 3805052 rev_topk 3805053
+code_div 3805324
+topk_ctrl fwd 3805332 rev 3805333
+topk_ctrl fwd 3805338 rev 3805339
+code_patch 3805500
+dyn_endpoints 3805506
+sample base3b 3805599
+sample azr3b 3805600
+div3b 3805601 patch3b 3805602
+attr_pilot 3805621
+attr_pilot2 3805623
+code3b sample base 3810971, s70 3810972, div 3810973
+code3b patch 3810974
+code3b_full: sample base 3815853, s70 3815854, div 3815855, localize 3815856, attr 1-35 3815857, 36-70 3815858, ckpts 3815859, check 3815860
+cf_pilot 3821301
+cf k=30 adamw all: 3821361
+cf k=50 adamw all: 3821362
+cf k=30 adamw set: 3821363
+cf k=50 adamw set: 3821364
+cf k=30 sgd all: 3821379
+cf k=30 adamw all adv controls: 3821443
+cf k=50 adamw all adv controls: 3821444
+cf mixed-precision check 3821675
+dyn7b early 3826495
+attr7b pilot 3826496
+attr7b pilot2 3826518
+cf7b pilot: attr 3826525, counterfactual 3826526
+7B post-run chain (after 3821056): attr 3826558 3826559 3826560 3826561, ckpts 3826562, dynamics 3826563, cf k50 3826564 k100 3826565, check 3826566, content 3826567
+dyn7b mid (steps 20,30) 3827193
+dyn7b mid2 (steps 40-100) 3833028
+2026-11-21 00:40: attr chunks 1-2 released early (steps 1-100 ready); 3826560-3826563 changed to afterany:3821056 (run may hit the 36 h limit before step 200)
+cf7b k=80 (F rises 70->100) 3833232 after 3826559
+2026-11-21 noon (run preempted at step 131, requeued): attr 101-130 3843378, ckpts 3843379, dyn 110-130 3843380, cf k20 3843381 k70 3843382 k100 3843383 k120 3843384, check 3843385, content 3843386
+cf7b task-type conditions k=80 then k=50: 3843388
+cf7b task-type replication (seeds 1,2; seed 0 where missing): k80:3844539 k120:3844540 k70:3844541
+ekfac pilot (k=80, 16 fit sequences) 3847708
+ekfac pilot on H100: 3847725
+ekfac 3B k=30 (A100.40gb x2): 3847737
+ekfac 3B k=30 (A100.40gb x1): 3847744
+ekfac 3B k=30 (3g.40gb x1): 3847745
+cf 3B k=30 ranked by score_ekfac: set 3848521 (3g.40gb), all 3848522 (A100.80gb)
+cf 3B k=30 ekfac set, rest after OOM on one 40GB slice: 3848538 (2x 3g.40gb, device-map auto)
+cf 3B k=30 ekfac set, after device fix: 3848544
+7B EK-FAC chain after pilot 3847708: k80: ekfac 3848557 cf 3848558; k120: ekfac 3848559 cf 3848560;
+2026-11-25 late-phase counterfactuals (gpuq dgx001, 4x A100-40GB each; standard conditions, then task types seeds 0/1/2; scripts submit_s2_cf7b_k{150,180}_late.sh): k150 3920074, k180 3920075
+2026-11-26 content windows (steps 1-130 restore, 131-200 late-only; tag _steps<a>-<b>): 3920732 3920733

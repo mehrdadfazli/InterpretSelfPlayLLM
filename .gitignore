@@ -57,6 +57,19 @@ outputs/stage1/gsm8k_gate_qwenboxed/*/*
 !outputs/stage1/prompt_elicitation/
 outputs/stage1/prompt_elicitation/*/*
 !outputs/stage1/prompt_elicitation/*/run_meta.json
+# Stage 2: only the small files behind docs/stage2.md (analysis tables, top-k sets, dynamics, counterfactual
+# results, the job ledger and submit scripts). Patching parquets, per-step attribution scores, CRUXEval samples
+# and job logs stay out.
+!outputs/stage2/
+outputs/stage2/*
+!outputs/stage2/analysis/
+!outputs/stage2/sets/
+!outputs/stage2/dynamics/
+!outputs/stage2/counterfactual/
+!outputs/stage2/logs/
+outputs/stage2/logs/*
+!outputs/stage2/logs/jobs.txt
+!outputs/stage2/logs/submit_*.sh
 
 # Superseded azr_boxed / v2 reports and figures: in the OneDrive azr_boxed bundle, not in git.
 reports/regrade_audit.md
