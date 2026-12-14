@@ -240,6 +240,122 @@ def fig_neurons(curves_csv=None, sets_json=None, topk_csvs=None, name="fig_neuro
     plt.close(fig)
 
 
+def fig_origins(run: str = "azr_coder7b_logged", select: str = "pattern2") -> None:
+    """When and through what the math readout moves: per-category readout over training, the solver's
+    writing style over training, and the step-matched pattern counterfactuals."""
+    tok = pd.read_csv(ROOT / "analysis" / f"token_dynamics_{run}.csv")
+    sty = pd.read_csv(ROOT / "analysis" / f"push_{run}_style.csv")
+    res = pd.DataFrame([json.loads(x) for x in (ROOT / "counterfactual" / run / "results.jsonl").read_text().splitlines()])
+    res = res[res.get("select", pd.Series(index=res.index, dtype=object)).fillna("").str.startswith(select)]
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.6), gridspec_kw={"width_ratios": [1, 1, 1.35]})
+    ax = axes[0]
+    names = {"latex": ("LaTeX delimiter (38)", 0.0), "layout": ("layout (28)", 0.035), "word": ("word choice (56)", -0.035)}
+    for (c, (lab, dy)), col in zip(names.items(), (BLUE, ORANGE, AQUA)):
+        x = tok[tok.category == c].sort_values("step")
+        ax.plot([0] + x.step.tolist(), [0] + x.gap_closed.tolist(), color=col, lw=1.4)
+        ax.text(204, x.gap_closed.iloc[-1] + dy, lab, color=col, fontsize=6.3, va="center")
+    ax.axhline(0, color=INK2, lw=0.6)
+    ax.set_xlim(0, 200)
+    ax.set_xlabel("training step")
+    ax.set_ylabel("share of base → AZR gap closed")
+    ax.set_title("(a) Decisive math tokens, by kind", loc="left")
+    ax = axes[1]
+    s = sty[sty.role == "pred"].sort_values("bin")
+    for c, lab, col, dy in (("backtick_r", "inline code `", BLUE, 0.0), ("bullet_lines_r", "bulleted lines", ORANGE, -0.2),
+                            ("latex_inline_r", "LaTeX \\( (×10)", AQUA, 0.25)):
+        y = s[c] * (10 if c == "latex_inline_r" else 1)
+        ax.plot(s.bin + 4.5, y, color=col, lw=1.4)
+        ax.text(204, y.iloc[-1] + dy, lab, color=col, fontsize=6.3, va="center")
+    ax.set_xlim(0, 200)
+    ax.set_xlabel("training step")
+    ax.set_ylabel("per 100 response tokens")
+    ax.set_title("(b) Solver responses' style", loc="left")
+    ax = axes[2]
+    order = [("list_hi", "most list structure"), ("bt_hi", "most inline code"), ("rand", "random correct"),
+             ("bt_lo", "least inline code"), ("list_lo", "least list structure"),
+             ("bt_hi_strip", "most inline code, ` deleted"), ("bt_hi_quotes", "most inline code, ` → '"),
+             ("list_hi_strip", "most lists, markers deleted")]
+    width = 0.38
+    for j, (k, col) in enumerate(((80, BLUE), (150, ORANGE))):
+        g = res[res.k == k].set_index("condition")
+        if g.empty:
+            continue
+        vals = [g.loc[[c for c in g.index if c.startswith("rand") and c[4:].isdigit()], "dF"].mean() if n == "rand"
+                else (g.loc[n, "dF"] if n in g.index else np.nan) for n, _ in order]
+        ax.barh(np.arange(len(order)) + (j - 0.5) * width, vals, height=width, color=col, label=f"from step {k}")
+    ax.set_yticks(np.arange(len(order)), [lab for _, lab in order], fontsize=6.3)
+    ax.invert_yaxis()
+    ax.axvline(0, color=INK2, lw=0.6)
+    ax.set_xlabel("ΔF, 384 correct answers reinforced")
+    ax.set_title("(c) Which correct answers move F", loc="left")
+    ax.legend(frameon=False, fontsize=6.3, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
+    fig.text(0.01, -0.12, "(a) per-token readout at each kept checkpoint of the 7B re-run; (b) the solver's logged "
+             "responses, 10-step bins; (c) retraining the 16 components from θ_k on 384 correct solver answers "
+             "logged in steps k−9..k+30,\nmatched on task, length and step (logged advantages ≈ +1); edits change only "
+             "the named tokens and are re-tokenized.", fontsize=5.8, color=INK2)
+    fig.tight_layout()
+    save(fig, "fig_origins")
+    plt.close(fig)
+
+
+def fig_dynamics(run: str = "azr_coder7b_logged") -> None:
+    """The 7B re-run: (a) the math readout F at every kept checkpoint against the base and the released
+    AZR; (b) the counterfactual retraining test at eight checkpoints (standard conditions, identity score)."""
+    d = pd.DataFrame([json.loads(x) for x in (ROOT / "dynamics" / "internals.jsonl").read_text().splitlines() if x.strip()])
+    d = d.drop_duplicates("model", keep="last").set_index("model")
+    steps = d[d.index.str.startswith("step_")].copy()
+    steps["step"] = steps.index.str.replace("step_", "").astype(int)
+    steps = steps.sort_values("step")
+    f_base, f_azr = d.loc["base", "F"], d.loc["azr_released", "F"]
+    r = pd.DataFrame([json.loads(x) for x in (ROOT / "counterfactual" / run / "results.jsonl").read_text().splitlines() if x.strip()])
+    r = r[r.select.isna() & (r.score_col.fillna("score") == "score") & (r.n == 384)]
+    r = r[~r.condition.str.startswith("type_")].drop_duplicates(["k", "condition"], keep="last")
+    piv = r.pivot(index="k", columns="condition", values="dF").sort_index()
+    rand = piv[[c for c in piv.columns if c.startswith("rand")]]
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 2.6), gridspec_kw={"width_ratios": [1, 1.12]})
+    ax = axes[0]
+    ax.axhline(f_azr, color=INK2, lw=0.8, ls="--")
+    ax.axhline(f_base, color=INK2, lw=0.8, ls="--")
+    ax.text(3, f_azr - 0.035, f"released AZR ({f_azr:+.2f})", fontsize=6.5, color=INK2, va="top")
+    ax.text(197, f_base - 0.035, f"base ({f_base:+.2f})", fontsize=6.5, color=INK2, va="top", ha="right")
+    ax.plot([0] + steps.step.tolist(), [f_base] + steps.F.tolist(), color=BLUE, lw=1.5, marker="o", ms=3.5, mec="white", mew=0.7)
+    last = steps.iloc[-1]
+    ax.annotate(f"step 200: {last.F:+.2f}\n{(last.F - f_base) / (f_azr - f_base):.0%} of the gap", (200, last.F),
+                xytext=(-8, 14), textcoords="offset points", ha="right", va="bottom", fontsize=6.5, color=INK,
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.5, shrinkA=1, shrinkB=3))
+    ax.set_xlim(0, 204)
+    ax.set_ylim(-0.75, 0.9)
+    ax.set_xlabel("training step of the re-run")
+    ax.set_ylabel("F: mean margin of AZR's token")
+    ax.set_title("(a) Math readout during self-play", loc="left")
+
+    ax = axes[1]
+    ax.fill_between(rand.index, rand.min(1), rand.max(1), color=INK2, alpha=0.18, linewidth=0)
+    ax.plot(rand.index, rand.mean(1), color=INK2, lw=1.2, marker="o", ms=3, mec="white", mew=0.6)
+    series = (("top", BLUE, "-", "top-scored"), ("adv_top", AQUA, "-", "highest advantage"),
+              ("adv_bot", AQUA, "--", "lowest advantage"), ("bottom", ORANGE, "-", "bottom-scored"))
+    for cond, color, ls, label in series:
+        ax.plot(piv.index, piv[cond], color=color, lw=1.5, ls=ls, marker="o", ms=4, mec="white", mew=0.7)
+        ax.text(184, piv[cond].iloc[-1], label, fontsize=6.5, color=INK, va="center")
+    ax.text(184, rand.mean(1).iloc[-1], "random (6 draws)", fontsize=6.5, color=INK, va="center")
+    ax.axhline(0, color=INK2, lw=0.6)
+    ax.set_xticks(piv.index.tolist())
+    for lab in ax.get_xticklabels():  # 70 and 80 are neighbours: push their labels apart
+        lab.set_ha({"70": "right", "80": "left"}.get(lab.get_text(), "center"))
+    ax.set_xlim(12, 240)
+    ax.set_xlabel("checkpoint step k")
+    ax.set_ylabel("ΔF after retraining from step k")
+    ax.set_title("(b) Retraining on selected logged rollouts", loc="left")
+    fig.text(0.01, -0.09, "(a) 126 decisive math tokens, each checkpoint's own forward pass on the fixed Stage 1 traces. "
+             "(b) From checkpoint k: 384 of the 3,840 rollouts logged in steps k+1..k+10,\n3 AdamW updates (lr 1e-6), "
+             "only the 16 localized components trained; ΔF is the change in the mean logit difference at the same "
+             "tokens. Band: min–max of the random draws.", fontsize=5.8, color=INK2)
+    fig.tight_layout()
+    save(fig, "fig_dynamics")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     import sys
     if "--png" in sys.argv:

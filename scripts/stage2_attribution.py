@@ -44,18 +44,22 @@ from stage2.patching import Component
 OUT = STAGE1_OUTPUT.parent / "stage2" / "attribution"
 
 
-def build_probes(div_path: str, traces_path: str, tokens: str) -> list[dict]:
+def build_probes(div_path: str, traces_path: str, tokens: str, group_col: str = "benchmark") -> list[dict]:
+    """One probe per problem (and per value of group_col when it varies within a problem, e.g. a
+    per-token category); the default groups by benchmark, which is constant within a problem."""
     div = pd.read_parquet(div_path)
     if tokens == "decisive":
         div = div[div.decisive]
     traces = {json.loads(x)["problem_id"]: json.loads(x) for x in Path(traces_path).read_text().splitlines() if x.strip()}
+    has_group = group_col in div
     probes = []
-    for pid, sub in div.groupby("problem_id"):
+    for key, sub in div.groupby(["problem_id", group_col] if has_group else "problem_id"):
+        pid = key[0] if has_group else key
         tr = traces[pid]
         p, o = tr["prompt_token_ids"], tr["output_token_ids"]
         probes.append({"input_ids": p + o[:int(sub.t.max())], "pos": (len(p) + sub.t.values - 1).tolist(),
                        "y": sub.y_t.astype(int).tolist(), "alt": sub.base_token.astype(int).tolist(),
-                       "group": str(sub.benchmark.iloc[0]) if "benchmark" in sub else "all"})
+                       "group": str(key[1]) if has_group else "all"})
     return probes
 
 

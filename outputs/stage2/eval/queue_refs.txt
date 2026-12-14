@@ -1,0 +1,7 @@
+base|base|
+azr|azr|
+base_nodollar|base|--ban dollar
+azr_noparen|azr|--ban paren
+acecoder|acecoder|
+rerun_step200|/scratch/bwei2/azr_rerun/azr_coder7b_logged/hf_checkpoints/global_step_200|
+rerun_step100|/scratch/bwei2/azr_rerun/azr_coder7b_logged/hf_checkpoints/global_step_100|

@@ -48,3 +48,16 @@ cf 3B k=30 ekfac set, after device fix: 3848544
 2026-11-26 content windows (steps 1-130 restore, 131-200 late-only; tag _steps<a>-<b>): 3920732 3920733
 2026-11-26 neuron-level localization (STAGE=neurons: AtP scores math + CRUXEval, neuron sets, patch fwd / rev / code, analysis; twins share a flock): 3922016 (gpuq, gpu; ran), 3922015 (contrib-gpuq, cs_dept; cancelled once 3922016 started)
 2026-11-26 neuron level, AceCoder as source (STAGE=neurons_ace: AtP acecoder -> base on math tokens; AZR's neuron sets patched from AceCoder): 3922230 (gpuq, gpu)
+sample features 7B (CPU) 3934672
+per-token dynamics 7B (base, AZR, steps 10-200) 3934697
+per-token dynamics 7B duplicate on A100.40gb: 3934768
+per-token dynamics 7B duplicate on 3g.40gb: 3934769
+cancelled duplicates 3934769 (3g.40gb) and 3934697 (pending) — both would write the same tokens.parquet; kept 3934768
+pattern counterfactuals (style hi/lo, strip, loops; F by token category): k=80 3934814 (2x A100-80GB), k=150 3934815 (4x A100-40GB)
+moved pattern k=80 from contrib-gpuq (3934814, est. start 00:36) to gpuq 4x A100-40GB: 3934835
+pattern counterfactuals v2 (step-matched sets; + backticks->quotes, list strip, pre/post-k draws): k=80 3935335 (gpuq 4x40GB), k=150 3935336 (contrib 2x80GB)
+moved pattern2 k=80 from gpuq (3935335, est. start Dec 1) to contrib 2x80GB: 3935345
+token-mask counterfactuals (train only on / except backtick or list tokens, same text) k=80: 3936267
+token-mask counterfactuals (train only on / except backtick or list tokens, same text) k=150: 3936268
+weight grafts (7 checkpoints in /scratch/bwei2/grafts): 3937977
+math evals with stored outputs (work-queue workers): refs+interventions+re-run 3937996 (gpuq A100-80) 3937997 (gpuq 3g.40gb); grafts 3937998 (contrib A100-80) 3937999 (gpuq 3g.40gb), after 3937977

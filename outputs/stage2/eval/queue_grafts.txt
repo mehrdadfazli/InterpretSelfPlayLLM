@@ -1,0 +1,7 @@
+base+azr_mlp13|/scratch/bwei2/grafts/base+azr_mlp13|
+azr+base_mlp13|/scratch/bwei2/grafts/azr+base_mlp13|
+base+azr_neur4096|/scratch/bwei2/grafts/base+azr_neur4096|
+base+azr_mlp_ctrl13|/scratch/bwei2/grafts/base+azr_mlp_ctrl13|
+base+azr_mlp_all|/scratch/bwei2/grafts/base+azr_mlp_all|
+base+azr_attn_all|/scratch/bwei2/grafts/base+azr_attn_all|
+base+azr_top16|/scratch/bwei2/grafts/base+azr_top16|

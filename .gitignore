@@ -70,6 +70,14 @@ outputs/stage2/*
 outputs/stage2/logs/*
 !outputs/stage2/logs/jobs.txt
 !outputs/stage2/logs/submit_*.sh
+!outputs/stage2/logs/build_grafts.sh
+!outputs/stage2/logs/eval_worker.sh
+# Held-out math evals (grafts, banned-token decoding): the run summary and the work queues. The per-problem
+# outputs (results.jsonl with full texts, 38 MB) stay out; their paired analysis is analysis/eval_heldout_*.csv.
+!outputs/stage2/eval/
+outputs/stage2/eval/*
+!outputs/stage2/eval/summary.jsonl
+!outputs/stage2/eval/queue_*.txt
 
 # Superseded azr_boxed / v2 reports and figures: in the OneDrive azr_boxed bundle, not in git.
 reports/regrade_audit.md
