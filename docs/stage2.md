@@ -9,8 +9,11 @@ when they change during self-play, and which self-generated training tasks drive
 - **AceCoder** stays only as a specificity control (is a component AZR-specific or shared with
   ordinary code RL from the same base?). It is not a second subject of study.
 - **CodeI/O is dropped** (decisions.md M3): its model card does not state the exact base checkpoint.
-- **Synthetic code/word program pairs, learned gates, weight grafting and steering are dropped.**
+- **Synthetic code/word program pairs, learned gates and steering are dropped.**
   Code-to-math reuse is tested on AZR's own task types instead (step 3 below).
+- **Weight grafting was dropped from the original plan and later run** (2026-11-26/27) as the held-out
+  accuracy test: `scripts/stage2_graft.py`, with the results in
+  [stage2_gain.md](stage2_gain.md) section 4.
 - **No intermediate AZR checkpoints or training data were released.** The Hub collection
   (`andrewzh/absolute-zero-reasoner`) has final weights only: every repo has a single `main` branch,
   and neither `andrewzh` nor `andrewzh2` has any dataset. Steps 4–5 therefore need our own logged

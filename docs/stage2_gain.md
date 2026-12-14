@@ -1,9 +1,8 @@
 # Stage 2: what explains self-play's math gain, and how it differs from data post-training
 
-Status (2026-11-26, night): sections 1–3 done (CPU, from Stage 1 and Stage 2 outputs already on disk);
-section 4's GPU experiments are queued (jobs in `outputs/stage2/logs/jobs.txt`; the cluster's A100s are
-shared with the FaithEvo jobs under the same per-user cap). Predictions for section 4 are written
-before the runs.
+Status: sections 1–3 are CPU analyses of Stage 1 and Stage 2 outputs (2026-11-26). Section 4's GPU
+experiments ran on 2026-11-26/27 (jobs in `outputs/stage2/logs/jobs.txt`); the predictions in 4a–4c were
+written before the runs and are kept as written, with the results in "Results" below them.
 
 Models: Qwen2.5-Coder-7B (base), AZR-Coder-7B (self-play, no external data), AceCoder-7B (RL on
 external coding problems with test-case rewards); math benchmarks GSM8K, MATH-500, Minerva,
@@ -83,7 +82,7 @@ is mostly about right vs wrong answers. And at 3B, **self-play did not shift the
 first at exactly these tokens ([stage2_origins.md](stage2_origins.md)). This is observational: the
 delimiter may only mark a solution path that is better for other reasons. 4a tests it causally.
 
-## 4. Causal tests on accuracy (queued)
+## 4. Causal tests on accuracy
 
 All evaluations: held-out split (1,383 problems, not used for any selection), greedy, 4,096 tokens,
 outputs stored per problem with style counts (`scripts/stage2_eval_math.py`; results in
@@ -104,3 +103,38 @@ less, the reverse graft removes much of AZR's.
 
 **4c. The re-run on the same evaluation** (steps 100 and 200), with the same failure breakdown, to
 see whether the 7B self-play re-run gains in correctness, finishing or both.
+
+### Results (runs of 2026-11-26/27)
+
+Held-out split, 1,383 problems, greedy. Accuracy in %, differences in percentage points with a paired
+bootstrap 95% CI, gained / lost = problems that flip to correct / to wrong, p = McNemar mid-p. From
+`outputs/stage2/analysis/eval_heldout_paired.csv` (`scripts/stage2_eval_analyze.py`); the run summary
+is `outputs/stage2/eval/summary.jsonl`.
+
+| model | accuracy | compared with | difference | gained / lost | p | share of the base → AZR gap |
+|---|---|---|---|---|---|---|
+| base | 56.1 | | | | | |
+| AZR (released) | 66.0 | base | +9.9 [7.8, 12.0] | 188 / 51 | 8 × 10⁻²⁰ | 100% |
+| AceCoder | 61.5 | base | +5.4 [3.4, 7.4] | 139 / 65 | 2 × 10⁻⁷ | 54% |
+| base, `$` banned | 59.6 | base | +3.5 [1.8, 5.2] | 97 / 49 | 7 × 10⁻⁵ | 35% |
+| AZR, `\(` banned | 64.5 | AZR | −1.5 [−2.9, −0.1] | 36 / 57 | 0.030 | |
+| base + AZR's 13 localized MLPs | 58.7 | base | +2.6 [0.8, 4.4] | 97 / 61 | 0.004 | 26% |
+| base + AZR's 13 MLPs + 3 heads | 59.5 | base | +3.4 [1.5, 5.3] | 111 / 64 | 4 × 10⁻⁴ | 34% |
+| base + AZR's top-4,096 neurons | 57.1 | base | +1.0 [−0.3, 2.3] | 50 / 36 | 0.13 | 10% |
+| base + AZR's MLPs in 13 other layers (control) | 59.9 | base | +3.8 [2.0, 5.5] | 104 / 52 | 3 × 10⁻⁵ | 38% |
+| base + all 28 AZR MLPs | 65.4 | base | +9.3 [7.3, 11.4] | 178 / 49 | 1 × 10⁻¹⁸ | 94% |
+| base + all AZR attention | 58.9 | base | +2.8 [1.1, 4.6] | 94 / 55 | 0.001 | 28% |
+| AZR + the base's 13 MLPs (reverse) | 64.2 | AZR | −1.8 [−3.6, −0.1] | 67 / 92 | 0.048 | |
+| re-run, step 100 | 59.4 | base | +3.3 [1.4, 5.1] | 105 / 60 | 4 × 10⁻⁴ | 33% |
+| re-run, step 200 | 64.6 | base | +8.5 [6.4, 10.6] | 177 / 60 | 9 × 10⁻¹⁵ | 85% |
+
+- **4a, as predicted.** Banning `$` raises the base's accuracy by 3.5 points and banning `\(` lowers
+  AZR's by 1.5.
+- **4b, not as predicted.** The 13 localized MLPs carry 26% of the accuracy gap, no more than AZR's
+  MLPs in 13 other layers (38%; localized minus control −1.2 [−2.8, 0.4], p = 0.17), and the reverse
+  graft costs AZR 1.8 points. All 28 MLPs together carry 94% and are not distinguishable from AZR
+  itself (−0.6 [−2.2, 1.1], p = 0.50). The components that carry the readout at the 126 decisive
+  tokens are therefore not where most of the held-out accuracy gain sits: most of it appears only
+  when the MLPs of all layers are grafted together.
+- **4c.** The re-run reaches 85% of the gap by step 200 and is not distinguishable from the released
+  AZR on this split (−1.4 [−3.3, 0.4], p = 0.13).

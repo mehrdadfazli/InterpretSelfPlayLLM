@@ -142,6 +142,21 @@ for f in "$BUNDLE"/*.tar.gz; do tar -xzf "$f" -C .; done
 - [docs/results_index.md](docs/results_index.md): every committed output, with data dictionaries.
 - [docs/handoff.md](docs/handoff.md): the Stage 1 → Stage 2 hand-off (Stage 1 state and the original Stage 2 plan).
 - [docs/stage2.md](docs/stage2.md): Stage 2 scope, methods, results and current status.
+- [docs/stage2_neurons.md](docs/stage2_neurons.md): neuron-level localization.
+- [docs/stage2_origins.md](docs/stage2_origins.md): training dynamics and data attribution in the logged re-run.
+- [docs/stage2_gain.md](docs/stage2_gain.md): held-out accuracy, weight grafts and banned-token decoding.
+
+### Final report: where each result's code is
+
+| Report part | Code | Committed outputs |
+|---|---|---|
+| Cross-model activation patching (components) | `src/stage2/patching.py`, `scripts/stage2_patch.py`, `stage2_make_sets.py`, `stage2_topk_analyze.py` | `outputs/stage2/analysis/*_controls.csv`, `outputs/stage2/sets/` |
+| Neuron-level attribution patching (530,432 MLP neurons, 2-fold cross-fitting, top-k up to 4,096) | `src/stage2/neurons.py`, `scripts/stage2_neuron_scores.py`, `stage2_neuron_sets.py`, `stage2_neuron_analyze.py`, `stage2_neuron_acecoder.py`; tests in `tests/test_neurons.py`, `tests/test_neuron_pipeline.py`; Slurm stage `neurons` in `slurm/stage2.slurm` | `outputs/stage2/analysis/neurons_*.csv` |
+| Logged re-run, readout per checkpoint and per token | `scripts/rerun/`, `scripts/stage2_dynamics.py`, `stage2_token_dynamics.py`, `stage2_token_dynamics_analyze.py` | `outputs/stage2/dynamics/`, `outputs/stage2/analysis/token_dynamics_*.csv` |
+| Data attribution and the retraining test | `scripts/stage2_attribution.py`, `stage2_counterfactual.py`, `stage2_sample_features.py`, `stage2_push_decomposition.py`, `stage2_pattern_sets.py` | `outputs/stage2/counterfactual/`, `outputs/stage2/analysis/push_*.csv` |
+| Weight grafts (MLPs, heads, top-k neurons between checkpoints) | `scripts/stage2_graft.py`; the 7 grafts: `outputs/stage2/logs/build_grafts.sh` | `outputs/stage2/eval/queue_grafts.txt` |
+| Held-out accuracy (1,383 problems), `$` vs `\\(` decoding interventions | `scripts/stage2_eval_math.py` (`--ban dollar`, `--ban paren`), `stage2_eval_analyze.py`; worker `outputs/stage2/logs/eval_worker.sh` | `outputs/stage2/eval/summary.jsonl`, `outputs/stage2/analysis/eval_heldout_{summary,paired}.csv` |
+| Figures | `scripts/stage2_figures.py` | `paper/fig_*.pdf` |
 - Reports: [`reports/qwenboxed_results.md`](reports/qwenboxed_results.md),
   [`reports/step3_divergence_tokens.md`](reports/step3_divergence_tokens.md),
   [`reports/skill_analysis.md`](reports/skill_analysis.md), and the chronological run log
