@@ -155,7 +155,7 @@ for f in "$BUNDLE"/*.tar.gz; do tar -xzf "$f" -C .; done
 | Logged re-run, readout per checkpoint and per token | `scripts/rerun/`, `scripts/stage2_dynamics.py`, `stage2_token_dynamics.py`, `stage2_token_dynamics_analyze.py` | `outputs/stage2/dynamics/`, `outputs/stage2/analysis/token_dynamics_*.csv` |
 | Data attribution and the retraining test | `scripts/stage2_attribution.py`, `stage2_counterfactual.py`, `stage2_sample_features.py`, `stage2_push_decomposition.py`, `stage2_pattern_sets.py` | `outputs/stage2/counterfactual/`, `outputs/stage2/analysis/push_*.csv` |
 | Weight grafts (MLPs, heads, top-k neurons between checkpoints) | `scripts/stage2_graft.py`; the 7 grafts: `outputs/stage2/logs/build_grafts.sh` | `outputs/stage2/eval/queue_grafts.txt` |
-| Held-out accuracy (1,383 problems), `$` vs `\\(` decoding interventions | `scripts/stage2_eval_math.py` (`--ban dollar`, `--ban paren`), `stage2_eval_analyze.py`; worker `outputs/stage2/logs/eval_worker.sh` | `outputs/stage2/eval/summary.jsonl`, `outputs/stage2/analysis/eval_heldout_{summary,paired}.csv` |
+| Held-out accuracy (1,383 problems), `$` vs `\(` decoding interventions | `scripts/stage2_eval_math.py` (`--ban dollar`, `--ban paren`), `stage2_eval_analyze.py`; worker `outputs/stage2/logs/eval_worker.sh` | `outputs/stage2/eval/summary.jsonl`, `outputs/stage2/analysis/eval_heldout_{summary,paired}.csv` |
 | Figures | `scripts/stage2_figures.py` | `paper/fig_*.pdf` |
 - Reports: [`reports/qwenboxed_results.md`](reports/qwenboxed_results.md),
   [`reports/step3_divergence_tokens.md`](reports/step3_divergence_tokens.md),
